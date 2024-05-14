@@ -26,7 +26,7 @@ public final class TagsMainMenu extends InventoryMenu {
                 .distinct()
                 .toList();
 
-        AtomicInteger slotCounter = new AtomicInteger(11);
+        AtomicInteger slotCounter = new AtomicInteger(9);
 
         for (String category : categories) {
             this.addButton(new TagCategoryButton(slotCounter.getAndIncrement(), category));

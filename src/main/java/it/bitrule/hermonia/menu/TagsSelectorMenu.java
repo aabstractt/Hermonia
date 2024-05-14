@@ -16,15 +16,21 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 public final class TagsSelectorMenu extends InventoryMenu {
 
-    public TagsSelectorMenu() {
+    private final @NonNull String category;
+    private final @NonNull InventoryMenu oldMenu;
+
+    public TagsSelectorMenu(@NonNull String category, @NonNull InventoryMenu oldMenu) {
         super(InventoryType.CHEST, TextFormat.BLUE + "Tags");
+
+        this.category = category;
+        this.oldMenu = oldMenu;
     }
 
-    public void adjustIntern(@NonNull String category) {
+    public void adjustIntern() {
         this.addButton(new BackButton(
                 0,
                 Item.get(Item.ARROW),
-                player -> {}
+                player -> this.oldMenu.open(player, 1)
         ));
         this.addButton(new RemoveTagButton(3));
         this.addButton(new RemoveTagButton(5));
@@ -33,7 +39,7 @@ public final class TagsSelectorMenu extends InventoryMenu {
 
         List<TagModel> tags = TagRegistry.getInstance().getTags()
                 .stream()
-                .filter(tagModel -> tagModel.getCategory().equals(category))
+                .filter(tagModel -> tagModel.getCategory().equals(this.category))
                 .toList();
         for (TagModel tag : tags) {
             this.addButton(new TagSelectionButton(slotCounter.getAndIncrement(), tag));

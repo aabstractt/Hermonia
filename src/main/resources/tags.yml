@@ -1,0 +1,30 @@
+Cheater:
+  format: '&6[&cCheater&r&6]&r'
+  category: 'Normal'
+God:
+  format: '&6[&6GOD&r&6]&r'
+  category: 'Normal'
+Hax:
+  format: '&6[&8Hax&r&6]&r'
+  category: 'Normal'
+Toxic:
+  format: '&6[&2Toxic&r&6]&r'
+  category: 'Normal'
+Noob:
+  format: '&6[&9Noob&r&6]&r'
+  category: 'Normal'
+Heart:
+  format: '&6[&d&l<3&r&6]&r'
+  category: 'Normal'
+Bozo:
+  format: '&6[&eBoZo&r&6]&r'
+  category: 'Normal'
+Cringe:
+  format: '&6[&dCringe&r&6]&r'
+  category: 'Normal'
+Lmao:
+  format: '&6[&4Lmao&r&6]&r'
+  category: 'Normal'
+WWW:
+  format: '&6[&4WWW&r&6]&r'
+  category: 'Normal'

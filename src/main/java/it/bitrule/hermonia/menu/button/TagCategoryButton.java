@@ -9,6 +9,7 @@ import it.bitrule.hermonia.menu.TagsSelectorMenu;
 import it.bitrule.menuapi.object.buttons.Button;
 import it.bitrule.menuapi.object.buttons.ButtonClickable;
 import it.bitrule.menuapi.object.viewer.MenuViewer;
+import it.bitrule.menuapi.object.viewer.SessionMenu;
 import lombok.Data;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
@@ -21,7 +22,7 @@ public final class TagCategoryButton implements Button, ButtonClickable {
 
     @Override
     public @NonNull Item toNukkitItem(@NonNull Player player) {
-        return new ItemNameTag().setCustomName(TextFormat.ESCAPE + "u" + TextFormat.BOLD + this.category);
+        return new ItemNameTag().setCustomName(TextFormat.RESET.toString() + TextFormat.ESCAPE + "u" + TextFormat.BOLD + this.category);
     }
 
     @Override
@@ -29,8 +30,11 @@ public final class TagCategoryButton implements Button, ButtonClickable {
         Player source = menuViewer.toPlayer();
         if (source == null || !source.isOnline()) return false;
 
-        TagsSelectorMenu tagsSelectorMenu = new TagsSelectorMenu();
-        tagsSelectorMenu.adjustIntern(this.category);
+        SessionMenu sessionMenu = menuViewer.getCurrentSessionMenu();
+        if (sessionMenu == null) return false;
+
+        TagsSelectorMenu tagsSelectorMenu = new TagsSelectorMenu(this.category, sessionMenu.getInventoryMenu());
+        tagsSelectorMenu.adjustIntern();
         tagsSelectorMenu.open(source, 1);
 
         return true;

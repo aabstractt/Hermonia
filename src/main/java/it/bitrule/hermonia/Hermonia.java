@@ -12,13 +12,12 @@ import it.bitrule.miwiklark.common.Miwiklark;
 import it.bitrule.plorex.commands.abstraction.MainCommand;
 import it.bitrule.plorex.commands.abstraction.argument.spec.ArgumentSpec;
 import it.bitrule.plorex.commands.util.Predicates;
-import lombok.Getter;
 import lombok.NonNull;
 import org.jetbrains.annotations.Nullable;
 
 public final class Hermonia extends PluginBase {
 
-    @Getter private static @Nullable Hermonia instance = null;
+    private static @Nullable Hermonia instance = null;
 
     public static @NonNull Hermonia getInstance() {
         if (instance == null) {

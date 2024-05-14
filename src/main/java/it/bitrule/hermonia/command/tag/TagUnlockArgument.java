@@ -30,9 +30,8 @@ public final class TagUnlockArgument extends ArgumentWithTarget<Player> {
                         ArgumentSpec.string(
                                 "tag",
                                 TagRegistry.getInstance()
-                                        .getTags().stream()
-                                        .map(TagModel::getName)
-                                        .toArray(String[]::new)
+                                        .getTagNames()
+                                        .toArray(new String[0])
                         )
                 ),
                 new PermissionSpec("hermonia.tag.unlock", TextFormat.RED + "You don't have the permission to unlock a tag")
@@ -54,7 +53,7 @@ public final class TagUnlockArgument extends ArgumentWithTarget<Player> {
             return;
         }
 
-        TagModel tagModel = TagRegistry.getInstance().getUnsafeTag(args[1]);
+        TagModel tagModel = TagRegistry.getInstance().getUnsafeTag(args[0]);
         if (tagModel == null) {
             commandActor.sendMessage(TextFormat.RED + "The tag does not exist");
 

@@ -23,7 +23,7 @@ public final class TagRegistry {
     private final @NonNull Map<String, TagModel> tags = new HashMap<>();
 
     public void loadAll() {
-        Config config = new Config(new File(Hermonia.getInstance().getDataFolder(), "tages.yml"));
+        Config config = new Config(new File(Hermonia.getInstance().getDataFolder(), "tags.yml"));
         for (String tagName : config.getKeys(false)) {
             ConfigSection tagSection = config.getSection(tagName);
             if (tagSection == null) continue;
@@ -32,7 +32,7 @@ public final class TagRegistry {
             String category = tagSection.getString("category");
             if (format == null || category == null) continue;
 
-            this.tags.put(tagName, new TagModel(
+            this.tags.put(tagName.toLowerCase(), new TagModel(
                     tagName,
                     format,
                     category,
@@ -50,6 +50,14 @@ public final class TagRegistry {
      */
     public @Nullable TagModel getUnsafeTag(@NonNull String name) {
         return this.tags.get(name.toLowerCase());
+    }
+
+    /**
+     * Get all the tag names
+     * @return The tag names
+     */
+    public @NonNull Collection<String> getTagNames() {
+        return this.tags.keySet();
     }
 
     /**
