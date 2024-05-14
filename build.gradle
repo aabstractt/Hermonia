@@ -67,10 +67,12 @@ java {
 }
 
 nukkit {
-    main = "it.bitrule.phoenix.Phoenix"
+    main = "it.bitrule.hermonia.Hermonia"
     api = ["1.0.0"]
     version = "${project.version}"
     authors = ["bitrule"]
     description = "${findProperty("plugin-description")}"
     name = "${findProperty("plugin-name")}"
+
+    softDepend = ["Stray"]
 }

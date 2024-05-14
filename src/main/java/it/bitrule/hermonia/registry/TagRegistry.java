@@ -9,6 +9,7 @@ import lombok.NonNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.io.File;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -19,7 +20,7 @@ public final class TagRegistry {
     /**
      * The tages loaded since the server started
      */
-    @Getter private final @NonNull Map<String, TagModel> tags = new HashMap<>();
+    private final @NonNull Map<String, TagModel> tags = new HashMap<>();
 
     public void loadAll() {
         Config config = new Config(new File(Hermonia.getInstance().getDataFolder(), "tages.yml"));
@@ -42,7 +43,20 @@ public final class TagRegistry {
         Hermonia.getInstance().getLogger().info("Loaded " + this.tags.size() + " tag(es)");
     }
 
+    /**
+     * Get a tag by its name
+     * @param name The name of the tag
+     * @return The tag
+     */
     public @Nullable TagModel getUnsafeTag(@NonNull String name) {
         return this.tags.get(name.toLowerCase());
+    }
+
+    /**
+     * Get all the tags
+     * @return The tags
+     */
+    public @NonNull Collection<TagModel> getTags() {
+        return this.tags.values();
     }
 }

@@ -30,8 +30,7 @@ public final class TagUnlockArgument extends ArgumentWithTarget<Player> {
                         ArgumentSpec.string(
                                 "tag",
                                 TagRegistry.getInstance()
-                                        .getTags().values()
-                                        .stream()
+                                        .getTags().stream()
                                         .map(TagModel::getName)
                                         .toArray(String[]::new)
                         )
