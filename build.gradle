@@ -20,13 +20,18 @@ repositories {
 }
 
 dependencies {
-    compileOnly(libs.annotations.get())
+    compileOnly libs.mot.get()
+    compileOnly libs.lombok.get()
+    compileOnly libs.menuapi.get()
+    compileOnly libs.miwiklark.get()
+    compileOnly libs.annotations.get()
+    compileOnly libs.stray.common.get()
+    compileOnly libs.fakeinventories.get()
+    compileOnly libs.nukkitCommandApi.get()
 
-    compileOnly(libs.lombok.get())
-    annotationProcessor(libs.lombok.get())
-
-    testCompileOnly(libs.lombok.get())
-    testAnnotationProcessor(libs.lombok.get())
+    testCompileOnly libs.lombok.get()
+    annotationProcessor libs.lombok.get()
+    testAnnotationProcessor libs.lombok.get()
 }
 
 tasks {
