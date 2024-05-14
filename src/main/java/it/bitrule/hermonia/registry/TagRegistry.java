@@ -1,0 +1,48 @@
+package it.bitrule.hermonia.registry;
+
+import cn.nukkit.utils.Config;
+import cn.nukkit.utils.ConfigSection;
+import it.bitrule.hermonia.Hermonia;
+import it.bitrule.hermonia.model.TagModel;
+import lombok.Getter;
+import lombok.NonNull;
+import org.jetbrains.annotations.Nullable;
+
+import java.io.File;
+import java.util.HashMap;
+import java.util.Map;
+
+public final class TagRegistry {
+
+    @Getter private final static TagRegistry instance = new TagRegistry();
+
+    /**
+     * The tages loaded since the server started
+     */
+    @Getter private final @NonNull Map<String, TagModel> tags = new HashMap<>();
+
+    public void loadAll() {
+        Config config = new Config(new File(Hermonia.getInstance().getDataFolder(), "tages.yml"));
+        for (String tagName : config.getKeys(false)) {
+            ConfigSection tagSection = config.getSection(tagName);
+            if (tagSection == null) continue;
+
+            String format = tagSection.getString("format");
+            String category = tagSection.getString("category");
+            if (format == null || category == null) continue;
+
+            this.tags.put(tagName, new TagModel(
+                    tagName,
+                    format,
+                    category,
+                    tagSection.getBoolean("suffix-ordered", false)
+            ));
+        }
+
+        Hermonia.getInstance().getLogger().info("Loaded " + this.tags.size() + " tag(es)");
+    }
+
+    public @Nullable TagModel getUnsafeTag(@NonNull String name) {
+        return this.tags.get(name.toLowerCase());
+    }
+}
