@@ -21,7 +21,7 @@ public final class PlayerChatListener implements Listener {
         Player source = ev.getPlayer();
         if (!source.isOnline()) return;
 
-        ProfileModel profileModel = ProfileRegistry.getInstance().getUnsafeProfile(source.getLoginChainData().getXUID());
+        ProfileModel profileModel = ProfileRegistry.getInstance().getSafelyProfile(source.getLoginChainData().getXUID());
         if (profileModel == null) return;
 
         TagModel tagModel = Optional.ofNullable(profileModel.getTagSelected())

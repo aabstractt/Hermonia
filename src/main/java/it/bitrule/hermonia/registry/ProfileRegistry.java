@@ -20,7 +20,7 @@ public final class ProfileRegistry {
      */
     public void registerNewProfile(@NonNull ProfileModel profileModel) {
         if (this.profiles.containsKey(profileModel.getIdentifier())) {
-            throw new IllegalStateException("The profile is already registered");
+            throw new IllegalStateException("The profile for " + profileModel.getIdentifier() + " has already been registered");
         }
 
         this.profiles.put(profileModel.getIdentifier(), profileModel);
@@ -39,7 +39,7 @@ public final class ProfileRegistry {
      * @param identifier the identifier of the profile
      * @return the profile
      */
-    public @Nullable ProfileModel getUnsafeProfile(@NonNull String identifier) {
+    public @Nullable ProfileModel getSafelyProfile(@NonNull String identifier) {
         return this.profiles.get(identifier);
     }
 }

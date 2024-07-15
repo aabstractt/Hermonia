@@ -16,6 +16,7 @@ public final class ProfileModel implements IModel {
     /**
      * The identifier of the profile
      */
+    @SerializedName("_id")
     private final @NonNull String identifier;
 
     /**
@@ -27,6 +28,11 @@ public final class ProfileModel implements IModel {
      */
     @SerializedName("tag_selected")
     private @Nullable String tagSelected = null;
+    /**
+     * This is a tag but the position is for the suffix
+     */
+    @SerializedName("suffix_tag_selected")
+    private @Nullable String suffixTagSelected = null;
     /**
      * The unlocked cosmetics
      */

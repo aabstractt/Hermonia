@@ -46,7 +46,7 @@ public final class TagUnlockArgument extends ArgumentWithTarget<Player> {
             return;
         }
 
-        ProfileModel profileModel = ProfileRegistry.getInstance().getUnsafeProfile(target.getLoginChainData().getXUID());
+        ProfileModel profileModel = ProfileRegistry.getInstance().getSafelyProfile(target.getLoginChainData().getXUID());
         if (profileModel == null) {
             commandActor.sendMessage(TextFormat.RED + "The player has not been registered yet");
 

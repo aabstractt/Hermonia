@@ -37,7 +37,7 @@ public final class RemoveTagButton implements Button, ButtonClickable {
         Player source = menuViewer.toPlayer();
         if (source == null || !source.isOnline()) return false;
 
-        ProfileModel profileModel = ProfileRegistry.getInstance().getUnsafeProfile(source.getLoginChainData().getXUID());
+        ProfileModel profileModel = ProfileRegistry.getInstance().getSafelyProfile(source.getLoginChainData().getXUID());
         if (profileModel == null) return false;
 
         if (profileModel.getTagSelected() == null) {

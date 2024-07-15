@@ -15,6 +15,8 @@ import it.bitrule.plorex.commands.util.Predicates;
 import lombok.NonNull;
 import org.jetbrains.annotations.Nullable;
 
+
+
 public final class Hermonia extends PluginBase {
 
     private static @Nullable Hermonia instance = null;
@@ -46,7 +48,7 @@ public final class Hermonia extends PluginBase {
         MainCommand tagsCommand = new MainCommand(
                 "tags",
                 "Manage your tags",
-                new String[0],
+                new String[]{"prefix"},
                 ArgumentSpec.of(
                         "/tags help",
                         Predicates.not(0)
@@ -57,5 +59,6 @@ public final class Hermonia extends PluginBase {
         tagsCommand.injectSuggestions();
 
         this.getServer().getCommandMap().register("hermonia", tagsCommand);
+//        this.getServer().getCommandMap().register("freeprefix", new FreePrefixCommand("freeprefix", "Unlock the free prefix"));
     }
 }
