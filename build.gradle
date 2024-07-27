@@ -32,6 +32,8 @@ dependencies {
     compileOnly libs.fakeinventories.get()
     compileOnly libs.nukkitCommandApi.get()
 
+    implementation files("lib/FormAPI.jar")
+
     testCompileOnly libs.lombok.get()
     annotationProcessor libs.lombok.get()
     testAnnotationProcessor libs.lombok.get()
