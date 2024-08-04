@@ -5,10 +5,14 @@ import cn.nukkit.event.EventHandler;
 import cn.nukkit.event.Listener;
 import cn.nukkit.event.player.PlayerJoinEvent;
 import it.bitrule.hermonia.model.ProfileModel;
+import it.bitrule.hermonia.registry.CosmeticRegistry;
 import it.bitrule.hermonia.registry.ProfileRegistry;
+import it.bitrule.hermonia.task.UpdatePlayerSkinAsyncTask;
 import it.bitrule.miwiklark.common.Miwiklark;
 import it.bitrule.stray.common.utils.concurrency.Promise;
 import lombok.NonNull;
+
+import java.util.Optional;
 
 public final class PlayerJoinListener implements Listener {
 
@@ -23,11 +27,17 @@ public final class PlayerJoinListener implements Listener {
             throw new IllegalStateException("The player is null");
         }
 
-        Promise.runAsync(() -> ProfileRegistry.getInstance()
-                .registerNewProfile(Miwiklark.getRepository(ProfileModel.class)
-                        .findOne(player.getLoginChainData().getXUID())
-                        .orElse(new ProfileModel(player.getLoginChainData().getXUID()))
-                )
-        );
+        Promise.runAsync(() -> {
+            ProfileModel profileModel = Miwiklark.getRepository(ProfileModel.class)
+                    .findOne(player.getLoginChainData().getXUID())
+                    .orElse(new ProfileModel(player.getLoginChainData().getXUID()));
+
+            ProfileRegistry.getInstance().registerNewProfile(profileModel);
+            ProfileRegistry.getInstance().setSkinCache(player.getLoginChainData().getXUID(), player.getSkin());
+
+            Optional.ofNullable(profileModel.getCosmeticSelected())
+                    .map(CosmeticRegistry.getInstance()::getCosmetic)
+                    .ifPresent(cosmeticModel -> new UpdatePlayerSkinAsyncTask(player, cosmeticModel.getName(), player.getSkin()).run());
+        });
     }
 }

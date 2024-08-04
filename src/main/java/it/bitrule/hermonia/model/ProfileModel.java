@@ -43,4 +43,8 @@ public final class ProfileModel implements IModel {
      */
     @SerializedName("cosmetic_selected")
     private @Nullable String cosmeticSelected = null;
+    /**
+     * The coins of the profile
+     */
+    private int coins = 0;
 }

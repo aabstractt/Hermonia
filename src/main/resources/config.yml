@@ -1,0 +1,7 @@
+cosmetics:
+  form:
+    locked-button: "&c<cosmetic> &4&lLOCKED\n&a<price> &6coins"
+    unlocked-button: "&a<cosmetic> &2&lUNLOCKED"
+
+    category:
+      Common-button: "&2Common"
