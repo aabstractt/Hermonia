@@ -2,25 +2,31 @@ package it.bitrule.hermonia.task;
 
 import cn.nukkit.Player;
 import cn.nukkit.entity.data.Skin;
+import com.google.common.collect.ImmutableMap;
 import it.bitrule.hermonia.Hermonia;
+import it.bitrule.miwiklark.common.Miwiklark;
 import lombok.Data;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
+import okhttp3.*;
+import okio.BufferedSink;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
-import javax.imageio.ImageIO;
 import java.awt.*;
-import java.awt.image.BufferedImage;
-import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.Map;
 import java.util.UUID;
 
 @RequiredArgsConstructor @Data
 public final class UpdatePlayerSkinAsyncTask implements Runnable {
 
     public final static @NonNull String MAIN_DIRECTORY = "/home/temp";
+
+    public final static @NonNull OkHttpClient OK_HTTP_CLIENT = new OkHttpClient().newBuilder().build();
 
     private final @NonNull Player player;
     private final @NonNull String cosmeticName;
@@ -40,35 +46,28 @@ public final class UpdatePlayerSkinAsyncTask implements Runnable {
      */
     @Override
     public void run() {
-        File skinFile = new File(MAIN_DIRECTORY + "/skins/" + this.player.getLoginChainData().getXUID() + ".png");
-        if (!skinFile.exists() || readSkinDataFromPNG(skinFile).length != this.originalSkin.getSkinData().data.length){
-            this.createSkinPath(skinFile, this.originalSkin.getSkinData().data.length);
-        }
+        Request request = new Request.Builder()
+                .addHeader("X-Infinity-Secret", "91282314323")
+                .url("http://127.0.0.1:9000/api/" + this.player.getLoginChainData().getXUID() + "/update")
+                .post(new UpdateRequestBody(ImmutableMap.<String, Object>builder()
+                        .put("skin_data", this.originalSkin.getSkinData().data)
+                        .put("cosmetic_name", this.cosmeticName)
+                        .build()
+                ))
+                .build();
 
-        try {
-            // Load the "down" image
-            BufferedImage down = ImageIO.read(skinFile);
-            // Load the "upper" image
-            BufferedImage upper = ImageIO.read(new File(MAIN_DIRECTORY + "/textures/" + this.cosmeticName.toLowerCase() + "/img.png"));
+        try (final Response response = OK_HTTP_CLIENT.newCall(request).execute()) {
+            if (!response.isSuccessful()) {
+                throw new IOException("Unexpected code " + response);
+            }
 
-            // Prepare the "upper" image with transparency
-            Graphics2D gUpper = upper.createGraphics();
-            gUpper.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, 1.0f));
-            gUpper.drawImage(upper, 0, 0, null);
-            gUpper.dispose();
-
-            // Prepare the "down" image to receive the "upper" image
-            Graphics2D gDown = down.createGraphics();
-            gDown.setComposite(AlphaComposite.getInstance(AlphaComposite.DST_OVER, 1.0f));
-            gDown.drawImage(upper, 0, 0, 128, 128, null);
-            gDown.dispose();
-
-            // Save the merged image
-            File output = new File(MAIN_DIRECTORY + "/temp.png");
-            ImageIO.write(down, "PNG", output);
+            ResponseBody responseBody = response.body();
+            if (responseBody == null) {
+                throw new IOException("Response body is null");
+            }
 
             Skin skin = new Skin();
-            skin.setSkinData(readSkinDataFromPNG(output));
+            skin.setSkinData(responseBody.bytes());
             skin.setSkinId(UUID.randomUUID().toString());
             skin.setCapeData(player.getSkin().getCapeData());
             skin.setGeometryName("geometry.humanoid.custom");
@@ -76,40 +75,7 @@ public final class UpdatePlayerSkinAsyncTask implements Runnable {
 
             player.setSkin(skin);
         } catch (IOException e) {
-            e.printStackTrace(System.err);
-        }
-    }
-
-    public byte[] readSkinDataFromPNG(@NonNull File file) {
-        try {
-            BufferedImage img = ImageIO.read(file);
-            if (img == null) {
-                throw new RuntimeException("Failed to load skin image");
-            }
-
-            int width = img.getWidth();
-            int height = img.getHeight();
-
-            if (width <= 0 || height <= 0) {
-                throw new RuntimeException("Invalid image size");
-            }
-
-            byte[] bytes = new byte[width * height * 4];
-            int bytePos = 0;
-
-            for (int y = 0; y < height; y++) {
-                for (int x = 0; x < width; x++) {
-                    int rgba = img.getRGB(x, y);
-                    bytes[bytePos++] = (byte) ((rgba >> 16) & 0xFF); // Red
-                    bytes[bytePos++] = (byte) ((rgba >> 8) & 0xFF);  // Green
-                    bytes[bytePos++] = (byte) (rgba & 0xFF);         // Blue
-                    bytes[bytePos++] = (byte) (((~(rgba >> 24)) << 1) & 0xFF); // Alpha
-                }
-            }
-
-            return bytes;
-        } catch (IOException e) {
-            throw new RuntimeException("Failed to read skin image", e);
+            Hermonia.getInstance().getLogger().error("Failed to update the skin for " + this.player.getName(), e);
         }
     }
 
@@ -126,56 +92,21 @@ public final class UpdatePlayerSkinAsyncTask implements Runnable {
 
         return fileContents;
     }
+}
 
-    private void createSkinPath(@NonNull File skinFile, int size) {
-        int skinPos = 0;
-        int width = switch (size) {
-            case 64 * 32 * 4, 64 * 64 * 4 -> 64;
-            case 128 * 128 * 4 -> 128;
-            default -> throw new IllegalArgumentException("Unexpected skin data size");
-        };
-        int height = switch (size) {
-            case 64 * 32 * 4 -> 32;
-            case 64 * 64 * 4 -> 64;
-            case 128 * 128 * 4 -> 128;
-            default -> throw new IllegalArgumentException("Unexpected skin data size");
-        };
+@RequiredArgsConstructor
+class UpdateRequestBody extends RequestBody {
 
-// Ajustar el tamaño de la imagen según las dimensiones calculadas
-        BufferedImage image = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB_PRE);
-        Graphics2D g2d = image.createGraphics();
+    private final @NonNull Map<String, Object> data;
 
-// Limpiar el fondo para asegurar transparencia total
-        g2d.setComposite(AlphaComposite.Clear);
-        g2d.fillRect(0, 0, width, height);
+    @Nullable
+    @Override
+    public MediaType contentType() {
+        return MediaType.parse("application/json");
+    }
 
-// Preparar para dibujar sobre el fondo transparente
-        g2d.setComposite(AlphaComposite.Src);
-
-        System.out.println("Skin size: " + size);
-        System.out.println("Width: " + width);
-        System.out.println("Height: " + height);
-
-        byte[] originalSkinData = this.originalSkin.getSkinData().data;
-        for (int y = 0; y < height; y++) {
-            for (int x = 0; x < width; x++) {
-                int r = originalSkinData[skinPos++] & 0xFF;
-                int g = originalSkinData[skinPos++] & 0xFF;
-                int b = originalSkinData[skinPos++] & 0xFF;
-                // Asegúrate de que el cálculo de alpha sea correcto para tus datos
-                int a = 255 - ((originalSkinData[skinPos++] & 0xFF) / 2); // Ejemplo de ajuste
-                int col = (a << 24) | (r << 16) | (g << 8) | b;
-                image.setRGB(x, y, col);
-            }
-        }
-
-        g2d.dispose();
-
-// Guardar la imagen
-        try {
-            ImageIO.write(image, "PNG", skinFile);
-        } catch (Exception e) {
-            Hermonia.getInstance().getLogger().error("Failed to save the skin for " + this.player.getName(), e);
-        }
+    @Override
+    public void writeTo(@NotNull BufferedSink bufferedSink) throws IOException {
+        bufferedSink.writeUtf8(Miwiklark.GSON.toJson(this.data));
     }
 }

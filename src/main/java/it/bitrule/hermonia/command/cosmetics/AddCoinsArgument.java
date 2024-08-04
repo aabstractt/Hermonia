@@ -4,12 +4,14 @@ import cn.nukkit.Player;
 import cn.nukkit.Server;
 import it.bitrule.hermonia.model.ProfileModel;
 import it.bitrule.hermonia.registry.ProfileRegistry;
+import it.bitrule.miwiklark.common.Miwiklark;
 import it.bitrule.plorex.commands.abstraction.argument.Argument;
 import it.bitrule.plorex.commands.abstraction.argument.spec.ArgumentSpec;
 import it.bitrule.plorex.commands.abstraction.argument.spec.PermissionSpec;
 import it.bitrule.plorex.commands.actor.CommandActor;
 import it.bitrule.plorex.commands.util.Predicates;
 import it.bitrule.stray.common.utils.JavaUtils;
+import it.bitrule.stray.common.utils.concurrency.Promise;
 import lombok.NonNull;
 
 public final class AddCoinsArgument extends Argument {
@@ -52,6 +54,8 @@ public final class AddCoinsArgument extends Argument {
         }
 
         profileModel.setCoins(profileModel.getCoins() + amount);
+
+        Promise.runAsync(() -> Miwiklark.getRepository(ProfileModel.class).save(profileModel));
 
         commandActor.sendMessage("You have added " + amount + " coins to the player " + args[0]);
     }

@@ -27,20 +27,13 @@ public final class CosmeticDefaultArgumentHandler implements DefaultHandler {
             return;
         }
 
-        SimpleWindowForm simpleWindowForm = FormAPI.simpleWindowForm(
-                "categories",
-                TextFormat.BLUE + TextFormat.BOLD.toString() + "COSMETICS",
-                "Select a category to view the cosmetics"
+        source.showFormWindow(FormAPI.simpleWindowForm("main-form", "Cosmetics")
+                .addButton("profile", "Profile")
+                .addButton("categories", "Buy cosmetics")
         );
-
-        CosmeticRegistry.getInstance()
-                .getCategories()
-                .forEach(categoryName -> simpleWindowForm.addButton(categoryName, TextFormat.colorize(Hermonia.getInstance().getConfig().getString("cosmetics.form.category." + categoryName + "-button"))));
-
-        source.showFormWindow(simpleWindowForm, 18212);
     }
 
-    public static void showCosmetics(@NonNull Player source, @NonNull String categoryName) {
+    public static void showCosmetics(@NonNull Player source, @NonNull String categoryName, boolean locked) {
         ProfileModel profileModel = ProfileRegistry.getInstance().getSafelyProfile(source.getLoginChainData().getXUID());
         if (profileModel == null) {
             source.sendMessage(TextFormat.RED + "You have not been registered yet");
@@ -65,22 +58,18 @@ public final class CosmeticDefaultArgumentHandler implements DefaultHandler {
                 TextFormat.BLUE + TextFormat.BOLD.toString() + categoryName.toUpperCase(),
                 "Select a cosmetic to select or unlock it"
         );
-        for (CosmeticModel cosmeticModel : cosmeticsFiltered) {
-            if (!profileModel.getUnlockedCosmetics().contains(cosmeticModel.getName().toLowerCase())) continue;
-
-            simpleWindowForm.addButton(cosmeticModel.getName(), TextFormat.colorize(Hermonia.getInstance().getConfig().getString("cosmetics.form.unlocked-button"))
-                    .replaceAll("<cosmetic>", cosmeticModel.getName())
-            );
-        }
 
         for (CosmeticModel cosmeticModel : cosmeticsFiltered) {
-            if (profileModel.getUnlockedCosmetics().contains(cosmeticModel.getName().toLowerCase())) continue;
+            boolean isUnlocked = profileModel.getUnlockedCosmetics().contains(cosmeticModel.getName().toLowerCase());
+            if (locked && isUnlocked) continue;
+            if (!locked && !isUnlocked) continue;
 
-            simpleWindowForm.addButton(cosmeticModel.getName(), TextFormat.colorize(Hermonia.getInstance().getConfig().getString("cosmetics.form.locked-button")
+            simpleWindowForm.addButton(cosmeticModel.getName(), TextFormat.colorize(Hermonia.getInstance().getConfig().getString("cosmetics.form." + (locked ? "" : "un") + "locked-button")
                     .replaceAll("<price>", String.valueOf(cosmeticModel.getPrice()))
                     .replaceAll("<cosmetic>", cosmeticModel.getName())
             ));
         }
+
 
         source.showFormWindow(simpleWindowForm);
     }
