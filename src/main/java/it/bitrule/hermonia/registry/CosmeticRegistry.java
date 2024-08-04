@@ -2,6 +2,7 @@ package it.bitrule.hermonia.registry;
 
 import cn.nukkit.utils.Config;
 import cn.nukkit.utils.ConfigSection;
+import it.bitrule.hermonia.model.CategoryModel;
 import it.bitrule.hermonia.model.CosmeticModel;
 import it.bitrule.hermonia.task.UpdatePlayerSkinAsyncTask;
 import lombok.Getter;
@@ -22,7 +23,7 @@ public final class CosmeticRegistry {
      */
     @Getter private final @NonNull Map<String, CosmeticModel> cosmetics = new HashMap<>();
 
-    @Getter private final @NonNull Set<String> categories = new HashSet<>();
+    @Getter private final @NonNull Set<CategoryModel> categories = new HashSet<>();
 
     public void loadAll() {
         Config config = new Config(UpdatePlayerSkinAsyncTask.MAIN_DIRECTORY + "/cosmetics.yml");
@@ -30,8 +31,11 @@ public final class CosmeticRegistry {
             ConfigSection categorySection = config.getSection(categoryName);
             if (categorySection == null) continue;
 
-            for (String cosmeticName : categorySection.getKeys(false)) {
-                ConfigSection cosmeticSection = categorySection.getSection(cosmeticName);
+            ConfigSection valuesSection = categorySection.getSection("values");
+            if (valuesSection == null) continue;
+
+            for (String cosmeticName : valuesSection.getKeys(false)) {
+                ConfigSection cosmeticSection = valuesSection.getSection(cosmeticName);
                 if (cosmeticSection == null) continue;
 
                 this.cosmetics.put(cosmeticName.toLowerCase(), new CosmeticModel(
@@ -41,7 +45,11 @@ public final class CosmeticRegistry {
                 ));
             }
 
-            this.categories.add(categoryName);
+            this.categories.add(new CategoryModel(
+                    categoryName,
+                    categorySection.getInt("legendary-width", 0),
+                    categorySection.getInt("rare-width", 0)
+            ));
         }
     }
 

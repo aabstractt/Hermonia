@@ -10,6 +10,7 @@ import com.denzelcode.form.event.SimpleFormButtonClickEvent;
 import com.denzelcode.form.window.SimpleWindowForm;
 import it.bitrule.hermonia.Hermonia;
 import it.bitrule.hermonia.command.cosmetics.CosmeticDefaultArgumentHandler;
+import it.bitrule.hermonia.model.CategoryModel;
 import it.bitrule.hermonia.model.CosmeticModel;
 import it.bitrule.hermonia.model.ProfileModel;
 import it.bitrule.hermonia.registry.CosmeticRegistry;
@@ -19,8 +20,11 @@ import it.bitrule.miwiklark.common.Miwiklark;
 import it.bitrule.stray.common.utils.concurrency.Promise;
 import lombok.NonNull;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ThreadLocalRandom;
 import java.util.stream.Collectors;
 
 public final class SimpleFormButtonClickListener implements Listener {
@@ -32,6 +36,62 @@ public final class SimpleFormButtonClickListener implements Listener {
 
         String formName = ev.getForm().getName();
         String buttonName = ev.getButton().getName();
+
+        ProfileModel profileModel = ProfileRegistry.getInstance().getSafelyProfile(source.getLoginChainData().getXUID());
+        if (profileModel == null) {
+            source.sendMessage(TextFormat.RED + "You have not been registered yet");
+
+            return;
+        }
+
+        if (formName.equalsIgnoreCase("main-gachafon")) {
+            boolean rare = buttonName.equalsIgnoreCase("rare_shot");
+            int cost = rare ? 800 : 1700;
+            if (profileModel.getCoins() < cost) {
+                source.sendMessage(TextFormat.RED + "You don't have enough coins to use the gachafon");
+
+                return;
+            }
+
+            List<CategoryModel> categories = new ArrayList<>(CosmeticRegistry.getInstance().getCategories());
+
+            int totalValues = categories.size();
+            int totalWeight = categories.stream()
+                    .mapToInt(categoryModel -> rare ? categoryModel.rareShotWidth() : categoryModel.legendaryShotWidth())
+                    .sum();
+
+            int randomWeight = ThreadLocalRandom.current().nextInt(totalWeight);
+            int randomKey = ThreadLocalRandom.current().nextInt(totalValues);
+
+            CategoryModel reward;
+            while (randomWeight > (reward = categories.get(randomKey)).width(rare)) {
+                randomWeight = ThreadLocalRandom.current().nextInt(totalWeight);
+                randomKey = ThreadLocalRandom.current().nextInt(totalValues);
+            }
+
+            CategoryModel finalReward = reward;
+
+            List<CosmeticModel> cosmetics = CosmeticRegistry.getInstance().getCosmetics().values().stream()
+                    .filter(cosmeticModel -> cosmeticModel.getCategory().equalsIgnoreCase(finalReward.name()))
+                    .toList();
+            CosmeticModel cosmeticModel = cosmetics.get(ThreadLocalRandom.current().nextInt(cosmetics.size()));
+            if (profileModel.getUnlockedCosmetics().contains(cosmeticModel.getName().toLowerCase())) {
+                // Remove 30% of the cost
+                profileModel.setCoins((int) (profileModel.getCoins() - (cost * 0.70)));
+
+                source.sendMessage(TextFormat.GREEN + "You have obtained the cosmetic " + TextFormat.AQUA + cosmeticModel.getName() + TextFormat.GREEN + " but you already have it unlocked! You have been refunded 70% of the cost");
+            } else {
+                profileModel.setCoins(profileModel.getCoins() - cost);
+
+                profileModel.getUnlockedCosmetics().add(cosmeticModel.getName().toLowerCase());
+
+                source.sendMessage(TextFormat.GREEN + "You have obtained the cosmetic " + TextFormat.AQUA + cosmeticModel.getName());
+            }
+
+            Promise.runAsync(() -> Miwiklark.getRepository(ProfileModel.class).save(profileModel));
+
+            return;
+        }
 
         if (formName.endsWith("main-form")) {
             if (buttonName.equalsIgnoreCase("profile")) {
@@ -45,13 +105,6 @@ public final class SimpleFormButtonClickListener implements Listener {
 
                 return;
             }
-        }
-
-        ProfileModel profileModel = ProfileRegistry.getInstance().getSafelyProfile(source.getLoginChainData().getXUID());
-        if (profileModel == null) {
-            source.sendMessage(TextFormat.RED + "You have not been registered yet");
-
-            return;
         }
 
         if (formName.equals("profile-form")) {
@@ -137,7 +190,7 @@ public final class SimpleFormButtonClickListener implements Listener {
 
         CosmeticRegistry.getInstance()
                 .getCategories()
-                .forEach(categoryName -> simpleWindowForm.addButton(categoryName, TextFormat.colorize(Hermonia.getInstance().getConfig().getString("cosmetics.form.category." + categoryName + "-button"))));
+                .forEach(categoryModel -> simpleWindowForm.addButton(categoryModel.name(), TextFormat.colorize(Hermonia.getInstance().getConfig().getString("cosmetics.form.category." + categoryModel.name() + "-button"))));
 
         player.showFormWindow(simpleWindowForm, 18212);
     }
