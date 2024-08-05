@@ -188,11 +188,13 @@ public final class SimpleFormButtonClickListener implements Listener {
                 "Select a category to view the cosmetics"
         );
 
-        CosmeticRegistry.getInstance()
-                .getCategories()
-                .forEach(categoryModel -> simpleWindowForm.addButton(categoryModel.name(), TextFormat.colorize(Hermonia.getInstance().getConfig().getString("cosmetics.form.category." + categoryModel.name() + "-button"))));
+        for (CategoryModel categoryModel : CosmeticRegistry.getInstance().getCategories()) {
+            if (categoryModel.name().equalsIgnoreCase("weekly")) continue;
 
-        player.showFormWindow(simpleWindowForm, 18212);
+            simpleWindowForm.addButton(categoryModel.name(), TextFormat.colorize(Hermonia.getInstance().getConfig().getString("cosmetics.form.category." + categoryModel.name() + "-button")));
+        }
+
+        player.showFormWindow(simpleWindowForm);
     }
 
     private void showProfileForm(@NonNull Player player) {

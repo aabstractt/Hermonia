@@ -41,6 +41,7 @@ public final class CosmeticRegistry {
                 this.cosmetics.put(cosmeticName.toLowerCase(), new CosmeticModel(
                     cosmeticName,
                     categoryName,
+                    cosmeticSection.getBoolean("enabled", true),
                     cosmeticSection.getInt("price", 0)
                 ));
             }
