@@ -2,6 +2,7 @@ package it.bitrule.hermonia.command.cosmetics;
 
 import cn.nukkit.Player;
 import cn.nukkit.Server;
+import cn.nukkit.utils.TextFormat;
 import it.bitrule.hermonia.model.ProfileModel;
 import it.bitrule.hermonia.registry.ProfileRegistry;
 import it.bitrule.miwiklark.common.Miwiklark;
@@ -57,6 +58,6 @@ public final class AddCoinsArgument extends Argument {
 
         Promise.runAsync(() -> Miwiklark.getRepository(ProfileModel.class).save(profileModel));
 
-        commandActor.sendMessage("You have added " + amount + " coins to the player " + args[0]);
+        commandActor.sendMessage(TextFormat.GREEN + "You have added " + TextFormat.AQUA + amount + TextFormat.GREEN + " coins to the player " + TextFormat.AQUA + args[0]);
     }
 }

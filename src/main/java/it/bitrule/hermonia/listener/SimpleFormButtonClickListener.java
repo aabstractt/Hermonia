@@ -57,8 +57,10 @@ public final class SimpleFormButtonClickListener implements Listener {
 
             int totalValues = categories.size();
             int totalWeight = categories.stream()
+                    .filter(categoryModel -> rare ? categoryModel.rareShotWidth() > 0 : categoryModel.legendaryShotWidth() > 0)
                     .mapToInt(categoryModel -> rare ? categoryModel.rareShotWidth() : categoryModel.legendaryShotWidth())
                     .sum();
+            if (totalWeight == 0) return;
 
             int randomWeight = ThreadLocalRandom.current().nextInt(totalWeight);
             int randomKey = ThreadLocalRandom.current().nextInt(totalValues);
@@ -216,8 +218,8 @@ public final class SimpleFormButtonClickListener implements Listener {
         SimpleWindowForm simpleWindowForm = FormAPI.simpleWindowForm(
                 "profile-form",
                 "Profile",
-                "Your coins: " + profileModel.getCoins() + "\nCosmetics Unlocked: " + (cosmeticsUnlocked.isEmpty() ? "None" : "\n" + cosmeticsUnlocked.entrySet().stream()
-                        .map(entry -> " - " + TextFormat.colorize(Hermonia.getInstance().getConfig().getString("cosmetics.form.category." + entry.getKey() + "-button")) + TextFormat.GRAY + ": " + entry.getValue())
+                TextFormat.GRAY + "Your coins: " + TextFormat.GREEN + profileModel.getCoins() + "\n" + TextFormat.GRAY + "Cosmetics Unlocked: " + (cosmeticsUnlocked.isEmpty() ? "None" : "\n" + cosmeticsUnlocked.entrySet().stream()
+                        .map(entry -> TextFormat.GRAY + " - " + TextFormat.colorize(Hermonia.getInstance().getConfig().getString("cosmetics.form.category." + entry.getKey() + "-button")) + TextFormat.GRAY + ": " + entry.getValue())
                         .collect(Collectors.joining("\n")))
         );
 
