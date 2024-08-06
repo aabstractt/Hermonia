@@ -59,5 +59,7 @@ public final class AddCoinsArgument extends Argument {
         Promise.runAsync(() -> Miwiklark.getRepository(ProfileModel.class).save(profileModel));
 
         commandActor.sendMessage(TextFormat.GREEN + "You have added " + TextFormat.AQUA + amount + TextFormat.GREEN + " coins to the player " + TextFormat.AQUA + args[0]);
+
+        target.sendMessage(TextFormat.colorize("&eYou just earned &u" + amount + " &ecoins!"));
     }
 }

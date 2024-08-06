@@ -5,6 +5,7 @@ import cn.nukkit.utils.TextFormat;
 import com.denzelcode.form.FormAPI;
 import com.denzelcode.form.window.SimpleWindowForm;
 import it.bitrule.hermonia.Hermonia;
+import it.bitrule.hermonia.listener.SimpleFormButtonClickListener;
 import it.bitrule.hermonia.model.CosmeticModel;
 import it.bitrule.hermonia.model.ProfileModel;
 import it.bitrule.hermonia.registry.CosmeticRegistry;
@@ -27,7 +28,7 @@ public final class CosmeticDefaultArgumentHandler implements DefaultHandler {
             return;
         }
 
-        source.showFormWindow(FormAPI.simpleWindowForm("main-form", "Cosmetics")
+        source.showFormWindow(FormAPI.simpleWindowForm("main-form", "Cosmetics", SimpleFormButtonClickListener.getContent(source))
                 .addButton("profile", "Profile")
                 .addButton("categories", "Buy cosmetics")
         );

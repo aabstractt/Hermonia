@@ -9,10 +9,7 @@ import lombok.Getter;
 import lombok.NonNull;
 
 import javax.annotation.Nullable;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 
 public final class CosmeticRegistry {
 
@@ -52,6 +49,17 @@ public final class CosmeticRegistry {
                     categorySection.getInt("rare-width", 0)
             ));
         }
+    }
+
+    public @NonNull List<CosmeticModel> getCosmeticsByCategory(@NonNull String category) {
+        List<CosmeticModel> cosmetics = new ArrayList<>();
+        for (CosmeticModel cosmetic : this.cosmetics.values()) {
+            if (!cosmetic.getCategory().equalsIgnoreCase(category)) continue;
+
+            cosmetics.add(cosmetic);
+        }
+
+        return cosmetics;
     }
 
     public @Nullable CosmeticModel getCosmetic(@NonNull String name) {

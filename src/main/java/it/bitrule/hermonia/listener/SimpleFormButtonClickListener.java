@@ -20,6 +20,8 @@ import it.bitrule.miwiklark.common.Miwiklark;
 import it.bitrule.stray.common.utils.concurrency.Promise;
 import lombok.NonNull;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -200,30 +202,35 @@ public final class SimpleFormButtonClickListener implements Listener {
     }
 
     private void showProfileForm(@NonNull Player player) {
-        ProfileModel profileModel = ProfileRegistry.getInstance().getSafelyProfile(player.getLoginChainData().getXUID());
-        if (profileModel == null) {
-            player.sendMessage(TextFormat.RED + "You have not been registered yet");
-
-            return;
-        }
-
-        Map<String, Integer> cosmeticsUnlocked = new HashMap<>();
-        for (String cosmeticName : profileModel.getUnlockedCosmetics()) {
-            CosmeticModel cosmeticModel = CosmeticRegistry.getInstance().getCosmetic(cosmeticName);
-            if (cosmeticModel == null) continue;
-
-            cosmeticsUnlocked.put(cosmeticModel.getCategory(), cosmeticsUnlocked.getOrDefault(cosmeticModel.getCategory(), 0) + 1);
-        }
-
         SimpleWindowForm simpleWindowForm = FormAPI.simpleWindowForm(
                 "profile-form",
                 "Profile",
-                TextFormat.GRAY + "Your coins: " + TextFormat.GREEN + profileModel.getCoins() + "\n" + TextFormat.GRAY + "Cosmetics Unlocked: " + (cosmeticsUnlocked.isEmpty() ? "None" : "\n" + cosmeticsUnlocked.entrySet().stream()
-                        .map(entry -> TextFormat.GRAY + " - " + TextFormat.colorize(Hermonia.getInstance().getConfig().getString("cosmetics.form.category." + entry.getKey() + "-button")) + TextFormat.GRAY + ": " + entry.getValue())
-                        .collect(Collectors.joining("\n")))
+                getContent(player)
         );
 
         player.showFormWindow(simpleWindowForm.addButton("equip", "Equip a cosmetic")
                 .addButton("unequip", "Unequip current cosmetic"));
+    }
+
+    public static @NonNull String getContent(@NonNull Player source) {
+        ProfileModel profileModel = ProfileRegistry.getInstance().getSafelyProfile(source.getLoginChainData().getXUID());
+        if (profileModel == null) {
+            throw new IllegalStateException("The player has not been registered yet");
+        }
+
+        Map<String, Integer> cosmeticsUnlocked = new HashMap<>();
+        for (CosmeticModel cosmeticModel : CosmeticRegistry.getInstance().getCosmetics().values()) {
+            if (!profileModel.getUnlockedCosmetics().contains(cosmeticModel.getName().toLowerCase())) continue;
+
+            cosmeticsUnlocked.put(cosmeticModel.getCategory(), cosmeticsUnlocked.getOrDefault(cosmeticModel.getCategory(), 0) + 1);
+        }
+
+        return TextFormat.GRAY + "Your coins: " + TextFormat.GOLD + profileModel.getCoins() + "\n" + TextFormat.GRAY + "Cosmetics Unlocked: " + (cosmeticsUnlocked.isEmpty() ? "None" : "\n" + cosmeticsUnlocked.entrySet().stream()
+                .map(entry -> TextFormat.GRAY + " - " + TextFormat.colorize(Hermonia.getInstance().getConfig().getString("cosmetics.form.category." + entry.getKey() + "-button")) + TextFormat.GRAY + ": " + entry.getValue() + TextFormat.YELLOW + " (" + percentage(CosmeticRegistry.getInstance().getCosmeticsByCategory(entry.getKey()).size(), entry.getValue()) + "%%)")
+                .collect(Collectors.joining("\n")));
+    }
+
+    private static double percentage(int total, int current) {
+        return new BigDecimal((current * 100.0) / total).setScale(2, RoundingMode.HALF_UP).doubleValue();
     }
 }
