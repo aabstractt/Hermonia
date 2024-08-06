@@ -55,7 +55,7 @@ public final class CosmeticDefaultArgumentHandler implements DefaultHandler {
         }
 
         SimpleWindowForm simpleWindowForm = FormAPI.simpleWindowForm(
-                categoryName + "-cosmetics",
+                (locked ? "locked" : "unlocked") + "-" + categoryName + "-cosmetics",
                 TextFormat.BLUE + TextFormat.BOLD.toString() + categoryName.toUpperCase(),
                 "Select a cosmetic to select or unlock it"
         );
@@ -71,6 +71,7 @@ public final class CosmeticDefaultArgumentHandler implements DefaultHandler {
             ));
         }
 
+        simpleWindowForm.addButton("cosmetics-back", TextFormat.DARK_RED + TextFormat.BOLD.toString() + "Back");
 
         source.showFormWindow(simpleWindowForm);
     }

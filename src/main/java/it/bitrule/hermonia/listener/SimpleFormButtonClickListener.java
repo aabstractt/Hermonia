@@ -1,6 +1,7 @@
 package it.bitrule.hermonia.listener;
 
 import cn.nukkit.Player;
+import cn.nukkit.Server;
 import cn.nukkit.entity.data.Skin;
 import cn.nukkit.event.EventHandler;
 import cn.nukkit.event.Listener;
@@ -46,11 +47,11 @@ public final class SimpleFormButtonClickListener implements Listener {
             return;
         }
 
-        if (formName.equalsIgnoreCase("main-gachafon")) {
+        if (formName.equalsIgnoreCase("main-gachapon")) {
             boolean rare = buttonName.equalsIgnoreCase("rare_shot");
             int cost = rare ? 800 : 1700;
             if (profileModel.getCoins() < cost) {
-                source.sendMessage(TextFormat.RED + "You don't have enough coins to use the gachafon");
+                source.sendMessage(TextFormat.RED + "You don't have enough coins to use the gachapon");
 
                 return;
             }
@@ -114,11 +115,9 @@ public final class SimpleFormButtonClickListener implements Listener {
         if (formName.equals("profile-form")) {
             if (buttonName.equalsIgnoreCase("equip")) {
                 showCategories(source, false);
-
-                return;
-            }
-
-            if (buttonName.equalsIgnoreCase("unequip")) {
+            } else if (buttonName.equalsIgnoreCase("profile-back")) {
+                showProfileForm(source);
+            } else if (buttonName.equalsIgnoreCase("unequip")) {
                 profileModel.setCosmeticSelected(null);
 
                 source.sendMessage(TextFormat.GREEN + "You have unequipped the cosmetic");
@@ -131,18 +130,30 @@ public final class SimpleFormButtonClickListener implements Listener {
                 }
 
                 source.setSkin(originalSkin);
-
-                return;
             }
+
+            return;
         }
 
         if (formName.endsWith("-categories")) {
-            CosmeticDefaultArgumentHandler.showCosmetics(source, buttonName, formName.startsWith("locked-"));
+            if (buttonName.equalsIgnoreCase("main-form")) {
+                Server.getInstance().dispatchCommand(source, "cosmetics");
+            } else if (buttonName.equalsIgnoreCase("categories-back")) {
+                showProfileForm(source);
+            } else {
+                CosmeticDefaultArgumentHandler.showCosmetics(source, buttonName, formName.startsWith("locked-"));
+            }
 
             return;
         }
 
         if (!formName.endsWith("-cosmetics")) return;
+
+        if (buttonName.equalsIgnoreCase("cosmetics-back")) {
+            showCategories(source, formName.startsWith("locked-"));
+
+            return;
+        }
 
         CosmeticModel cosmeticModel = CosmeticRegistry.getInstance().getCosmetic(buttonName);
         if (cosmeticModel == null) {
@@ -198,18 +209,17 @@ public final class SimpleFormButtonClickListener implements Listener {
             simpleWindowForm.addButton(categoryModel.name(), TextFormat.colorize(Hermonia.getInstance().getConfig().getString("cosmetics.form.category." + categoryModel.name() + "-button")));
         }
 
+        simpleWindowForm.addButton(locked ? "main-form" : "categories-back", TextFormat.colorize("&4&lBack"));
+
         player.showFormWindow(simpleWindowForm);
     }
 
     private void showProfileForm(@NonNull Player player) {
-        SimpleWindowForm simpleWindowForm = FormAPI.simpleWindowForm(
-                "profile-form",
-                "Profile",
-                getContent(player)
+        player.showFormWindow(FormAPI.simpleWindowForm("profile-form", "Profile", getContent(player))
+                .addButton("equip", "Equip a cosmetic")
+                .addButton("unequip", "Unequip current cosmetic")
+                .addButton("profile-back", TextFormat.colorize("&4&lBack"))
         );
-
-        player.showFormWindow(simpleWindowForm.addButton("equip", "Equip a cosmetic")
-                .addButton("unequip", "Unequip current cosmetic"));
     }
 
     public static @NonNull String getContent(@NonNull Player source) {

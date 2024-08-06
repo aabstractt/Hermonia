@@ -11,18 +11,18 @@ import it.bitrule.plorex.commands.actor.CommandActor;
 import it.bitrule.plorex.commands.util.Predicates;
 import lombok.NonNull;
 
-public final class GachafonArgument extends Argument {
+public final class GachaponArgument extends Argument {
 
-    public GachafonArgument() {
+    public GachaponArgument() {
         super(
-                "gachafon",
+                "gachapon",
                 new String[]{},
                 ArgumentSpec.of(
-                        "/cosmetics gachafon <player>",
+                        "/cosmetics gachapon <player>",
                         Predicates.is(1),
                         ArgumentSpec.target("player", false)
                 ),
-                new PermissionSpec("hermonia.command.cosmetics.gachafon", "You do not have permissions to use this")
+                new PermissionSpec("hermonia.command.cosmetics.gachapon", "You do not have permissions to use this")
         );
     }
 
@@ -41,7 +41,7 @@ public final class GachafonArgument extends Argument {
             return;
         }
 
-        target.showFormWindow(FormAPI.simpleWindowForm("main-gachafon", "Gachafon", "Choose a category")
+        target.showFormWindow(FormAPI.simpleWindowForm("main-gachapon", "Gachapon", "Choose a category")
                 .addButton("rare_shot", TextFormat.ESCAPE + "tRare Shot")
                 .addButton("legendary_shot", TextFormat.ESCAPE + "uLegendary Shot")
         );

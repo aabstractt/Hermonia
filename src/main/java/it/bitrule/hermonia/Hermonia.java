@@ -4,7 +4,8 @@ import cn.nukkit.plugin.PluginBase;
 import com.denzelcode.form.FormAPI;
 import it.bitrule.hermonia.command.cosmetics.AddCoinsArgument;
 import it.bitrule.hermonia.command.cosmetics.CosmeticDefaultArgumentHandler;
-import it.bitrule.hermonia.command.cosmetics.GachafonArgument;
+import it.bitrule.hermonia.command.cosmetics.GachaponArgument;
+import it.bitrule.hermonia.command.cosmetics.SkinArgument;
 import it.bitrule.hermonia.command.tag.TagUnlockArgument;
 import it.bitrule.hermonia.command.tag.TagsDefaultArgumentHandler;
 import it.bitrule.hermonia.listener.PlayerChatListener;
@@ -81,7 +82,8 @@ public final class Hermonia extends PluginBase {
                 )
         );
         cosmeticCommand.registerArgument(new AddCoinsArgument());
-        cosmeticCommand.registerArgument(new GachafonArgument());
+        cosmeticCommand.registerArgument(new GachaponArgument());
+        cosmeticCommand.registerArgument(new SkinArgument());
         cosmeticCommand.setDefaultHandler(new CosmeticDefaultArgumentHandler());
         cosmeticCommand.injectSuggestions();
 
