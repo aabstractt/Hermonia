@@ -162,7 +162,7 @@ public final class SimpleFormButtonClickListener implements Listener {
             return;
         }
 
-        if (!source.isOp() && !profileModel.getUnlockedCosmetics().contains(cosmeticModel.getName().toLowerCase())) {
+        if (!profileModel.getUnlockedCosmetics().contains(cosmeticModel.getName().toLowerCase())) {
             if (cosmeticModel.getPrice() > profileModel.getCoins()) {
                 source.sendMessage(TextFormat.RED + "You don't have enough coins to unlock this cosmetic");
 

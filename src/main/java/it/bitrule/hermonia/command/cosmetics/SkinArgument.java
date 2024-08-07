@@ -4,19 +4,24 @@ import cn.nukkit.Player;
 import cn.nukkit.entity.Entity;
 import cn.nukkit.entity.EntityHuman;
 import cn.nukkit.entity.data.Skin;
-import cn.nukkit.utils.SerializedImage;
 import cn.nukkit.utils.TextFormat;
+import com.google.common.collect.ImmutableMap;
 import it.bitrule.hermonia.task.UpdatePlayerSkinAsyncTask;
+import it.bitrule.hermonia.task.UpdateRequestBody;
 import it.bitrule.plorex.commands.abstraction.argument.Argument;
 import it.bitrule.plorex.commands.abstraction.argument.spec.ArgumentSpec;
 import it.bitrule.plorex.commands.abstraction.argument.spec.PermissionSpec;
 import it.bitrule.plorex.commands.actor.CommandActor;
 import it.bitrule.plorex.commands.util.Predicates;
 import it.bitrule.stray.common.utils.JavaUtils;
+import it.bitrule.stray.common.utils.concurrency.Promise;
 import lombok.NonNull;
+import okhttp3.Request;
+import okhttp3.Response;
+import okhttp3.ResponseBody;
 
-import javax.imageio.ImageIO;
 import java.io.File;
+import java.io.IOException;
 import java.nio.file.Files;
 import java.util.UUID;
 
@@ -78,27 +83,46 @@ public final class SkinArgument extends Argument {
             return;
         }
 
-        try {
-            String fileContents = new String(Files.readAllBytes(new File(mainFile, "geo.json").toPath()));
-            if (fileContents.isEmpty()) {
-                throw new IllegalArgumentException("Invalid cosmetic file");
+        Promise.runAsync(() -> {
+            Request request = new Request.Builder()
+                    .addHeader("X-Infinity-Secret", "91282314323")
+                    .url("http://127.0.0.1:9000/api/bytes")
+                    .post(new UpdateRequestBody(ImmutableMap.<String, Object>builder()
+                            .put("name", args[1].toLowerCase())
+                            .build()
+                    ))
+                    .build();
+
+            try (final Response response = UpdatePlayerSkinAsyncTask.OK_HTTP_CLIENT.newCall(request).execute()) {
+                if (!response.isSuccessful()) {
+                    throw new IOException("Unexpected code " + response);
+                }
+
+                ResponseBody responseBody = response.body();
+                if (responseBody == null) {
+                    throw new IOException("Response body is null");
+                }
+
+                String fileContents = new String(Files.readAllBytes(new File(mainFile, "geo.json").toPath()));
+                if (fileContents.isEmpty()) {
+                    throw new IllegalArgumentException("Invalid cosmetic file");
+                }
+
+                Skin skin = new Skin();
+                skin.setSkinData(responseBody.bytes());
+
+                skin.setSkinId(UUID.randomUUID().toString());
+                skin.setCapeData(source.getSkin().getCapeData());
+                skin.setGeometryName("geometry.humanoid.custom");
+                skin.setGeometryData(fileContents);
+
+                ((EntityHuman) entity).setSkin(skin);
+
+                entity.despawnFromAll();
+                entity.spawnToAll();
+            } catch (Exception e) {
+                source.sendMessage(TextFormat.RED + "Failed to update the skin for the id " + id);
             }
-
-            Skin skin = new Skin();
-            skin.setSkinData(ImageIO.read(new File(mainFile, "img.png")));
-            SerializedImage.fromLegacy(skin.getSkinData().data);
-
-            skin.setSkinId(UUID.randomUUID().toString());
-            skin.setCapeData(source.getSkin().getCapeData());
-            skin.setGeometryName("geometry.humanoid.custom");
-            skin.setGeometryData(fileContents);
-
-            ((EntityHuman) entity).setSkin(skin);
-
-            entity.despawnFromAll();
-            entity.spawnToAll();
-        } catch (Exception e) {
-            commandActor.sendMessage(TextFormat.RED + "Failed to load the skin for the id " + id);
-        }
+        });
     }
 }
