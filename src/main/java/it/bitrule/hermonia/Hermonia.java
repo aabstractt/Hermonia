@@ -1,6 +1,12 @@
 package it.bitrule.hermonia;
 
+import cn.nukkit.Player;
+import cn.nukkit.Server;
 import cn.nukkit.plugin.PluginBase;
+import cn.nukkit.scheduler.TaskHandler;
+import cn.nukkit.utils.BossBarColor;
+import cn.nukkit.utils.DummyBossBar;
+import cn.nukkit.utils.TextFormat;
 import com.denzelcode.form.FormAPI;
 import it.bitrule.hermonia.command.cosmetics.AddCoinsArgument;
 import it.bitrule.hermonia.command.cosmetics.CosmeticDefaultArgumentHandler;
@@ -22,7 +28,14 @@ import it.bitrule.plorex.commands.util.Predicates;
 import lombok.NonNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
+
 public final class Hermonia extends PluginBase {
+
+    private static final int MAX_TICKS = 40;
 
     private static @Nullable Hermonia instance = null;
 
@@ -33,6 +46,8 @@ public final class Hermonia extends PluginBase {
 
         return instance;
     }
+
+    private final @NonNull Map<String, AtomicInteger> bossbarAnimations = new ConcurrentHashMap<>();
 
     @Override
     public void onEnable() {
@@ -91,5 +106,50 @@ public final class Hermonia extends PluginBase {
 
         FormAPI.init(this);
 //        this.getServer().getCommandMap().register("freeprefix", new FreePrefixCommand("freeprefix", "Unlock the free prefix"));
+    }
+
+    public void animateBossbar(@NonNull Player player, @NonNull String text) {
+        DummyBossBar dummyBossBar = player.getDummyBossBars().values()
+                .stream().findFirst()
+                .orElse(null);
+        if (dummyBossBar == null) {
+            dummyBossBar = new DummyBossBar.Builder(player)
+                    .color(BossBarColor.YELLOW)
+                    .build();
+            player.createBossBar(dummyBossBar);
+        }
+
+        dummyBossBar.setLength(100);
+        dummyBossBar.setText(TextFormat.colorize(text));
+
+        AtomicInteger currentTicks = this.bossbarAnimations.getOrDefault(player.getLoginChainData().getXUID(), new AtomicInteger(0));
+        currentTicks.set(0);
+
+        if (this.bossbarAnimations.containsKey(player.getLoginChainData().getXUID())) return;
+
+        AtomicReference<TaskHandler> taskHandler = new AtomicReference<>();
+        DummyBossBar finalDummyBossBar = dummyBossBar;
+        taskHandler.set(Server.getInstance().getScheduler().scheduleRepeatingTask(
+                () -> {
+                    if (!player.isOnline()) {
+                        taskHandler.get().cancel();
+
+                        return;
+                    }
+
+                    if (currentTicks.incrementAndGet() <= MAX_TICKS) {
+                        finalDummyBossBar.setLength(100 - ((float) (currentTicks.get() * 100) / MAX_TICKS));
+
+                        return;
+                    }
+
+                    player.removeBossBar(finalDummyBossBar.getBossBarId());
+                    taskHandler.get().cancel();
+
+                    this.bossbarAnimations.remove(player.getLoginChainData().getXUID());
+                },
+                1,
+                true
+        ));
     }
 }

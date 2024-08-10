@@ -3,6 +3,7 @@ package it.bitrule.hermonia.command.cosmetics;
 import cn.nukkit.Player;
 import cn.nukkit.Server;
 import cn.nukkit.utils.TextFormat;
+import it.bitrule.hermonia.Hermonia;
 import it.bitrule.hermonia.model.ProfileModel;
 import it.bitrule.hermonia.registry.ProfileRegistry;
 import it.bitrule.miwiklark.common.Miwiklark;
@@ -61,5 +62,7 @@ public final class AddCoinsArgument extends Argument {
         commandActor.sendMessage(TextFormat.GREEN + "You have added " + TextFormat.AQUA + amount + TextFormat.GREEN + " coins to the player " + TextFormat.AQUA + args[0]);
 
         target.sendMessage(TextFormat.colorize("&eYou just earned &u" + amount + " &ecoins!"));
+
+        Hermonia.getInstance().animateBossbar(target, "&eYou just earned &u" + amount + "&e coins! &7(&a" + profileModel.getCoins() + " Total&7)");
     }
 }

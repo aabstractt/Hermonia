@@ -4,6 +4,7 @@ import cn.nukkit.Player;
 import cn.nukkit.entity.Entity;
 import cn.nukkit.entity.EntityHuman;
 import cn.nukkit.entity.data.Skin;
+import cn.nukkit.network.protocol.PlayerSkinPacket;
 import cn.nukkit.utils.TextFormat;
 import com.google.common.collect.ImmutableMap;
 import it.bitrule.hermonia.task.UpdatePlayerSkinAsyncTask;
@@ -112,14 +113,23 @@ public final class SkinArgument extends Argument {
                 skin.setSkinData(responseBody.bytes());
 
                 skin.setSkinId(UUID.randomUUID().toString());
-                skin.setCapeData(source.getSkin().getCapeData());
-                skin.setGeometryName("geometry.humanoid.custom");
+                skin.setCapeData(new byte[0]);
+                skin.setGeometryName("geometry.gachapon.infinity");
                 skin.setGeometryData(fileContents);
 
                 ((EntityHuman) entity).setSkin(skin);
 
-                entity.despawnFromAll();
-                entity.spawnToAll();
+                PlayerSkinPacket playerSkinPacket = new PlayerSkinPacket();
+                playerSkinPacket.uuid = entity.getUniqueId();
+                playerSkinPacket.newSkinName = skin.getSkinId();
+                playerSkinPacket.oldSkinName = skin.getSkinId();
+                playerSkinPacket.skin = skin;
+
+                playerSkinPacket.premium = false;
+
+                for (Player viewer : entity.getViewers().values()) {
+                    viewer.dataPacket(playerSkinPacket.clone());
+                }
             } catch (Exception e) {
                 source.sendMessage(TextFormat.RED + "Failed to update the skin for the id " + id);
             }

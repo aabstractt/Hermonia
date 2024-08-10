@@ -93,6 +93,8 @@ public final class SimpleFormButtonClickListener implements Listener {
                 source.sendMessage(TextFormat.GREEN + "You have obtained the cosmetic " + TextFormat.AQUA + cosmeticModel.getName());
             }
 
+            Hermonia.getInstance().animateBossbar(source, "&eYou have &6&lUNLOCKED&r&e the cosmetic &u" + cosmeticModel.getName());
+
             Promise.runAsync(() -> Miwiklark.getRepository(ProfileModel.class).save(profileModel));
 
             return;
@@ -116,7 +118,7 @@ public final class SimpleFormButtonClickListener implements Listener {
             if (buttonName.equalsIgnoreCase("equip")) {
                 showCategories(source, false);
             } else if (buttonName.equalsIgnoreCase("profile-back")) {
-                showProfileForm(source);
+                Server.getInstance().dispatchCommand(source, "cosmetics");
             } else if (buttonName.equalsIgnoreCase("unequip")) {
                 profileModel.setCosmeticSelected(null);
 
@@ -176,6 +178,8 @@ public final class SimpleFormButtonClickListener implements Listener {
 
             source.sendMessage(TextFormat.GREEN + "You have unlocked the cosmetic " + cosmeticModel.getName());
 
+            Hermonia.getInstance().animateBossbar(source, "&eYou have &a&lUNLOCKED&r&e the cosmetic &u" + cosmeticModel.getName());
+
             return;
         }
 
@@ -188,6 +192,8 @@ public final class SimpleFormButtonClickListener implements Listener {
         if (originalSkin == null) {
             throw new IllegalStateException("The original skin is null");
         }
+
+        Hermonia.getInstance().animateBossbar(source, "&eYou have &a&lSELECTED&r&e the cosmetic &u" + cosmeticModel.getName());
 
         Promise.runAsync(() -> {
             Miwiklark.getRepository(ProfileModel.class).save(profileModel);
