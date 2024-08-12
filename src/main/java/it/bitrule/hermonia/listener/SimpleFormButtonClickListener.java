@@ -23,10 +23,7 @@ import lombok.NonNull;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.stream.Collectors;
 
@@ -164,6 +161,9 @@ public final class SimpleFormButtonClickListener implements Listener {
             return;
         }
 
+        String lastColor = TextFormat.getLastColors(TextFormat.colorize(Hermonia.getInstance().getConfig().getString("cosmetics.form.category." + cosmeticModel.getCategory() + "-button")));
+        if (lastColor.isEmpty()) lastColor = TextFormat.DARK_RED.toString();
+
         if (!profileModel.getUnlockedCosmetics().contains(cosmeticModel.getName().toLowerCase())) {
             if (cosmeticModel.getPrice() > profileModel.getCoins()) {
                 source.sendMessage(TextFormat.RED + "You don't have enough coins to unlock this cosmetic");
@@ -178,7 +178,7 @@ public final class SimpleFormButtonClickListener implements Listener {
 
             source.sendMessage(TextFormat.GREEN + "You have unlocked the cosmetic " + cosmeticModel.getName());
 
-            Hermonia.getInstance().animateBossbar(source, "&eYou have &a&lUNLOCKED&r&e the cosmetic &u" + cosmeticModel.getName());
+            Hermonia.getInstance().animateBossbar(source, "&eYou have &a&lUNLOCKED&r&e the cosmetic " + lastColor + cosmeticModel.getName());
 
             return;
         }
@@ -193,7 +193,7 @@ public final class SimpleFormButtonClickListener implements Listener {
             throw new IllegalStateException("The original skin is null");
         }
 
-        Hermonia.getInstance().animateBossbar(source, "&eYou have &a&lSELECTED&r&e the cosmetic &u" + cosmeticModel.getName());
+        Hermonia.getInstance().animateBossbar(source, "&eYou have &a&lSELECTED&r&e the cosmetic " + lastColor + cosmeticModel.getName());
 
         Promise.runAsync(() -> {
             Miwiklark.getRepository(ProfileModel.class).save(profileModel);
@@ -209,11 +209,27 @@ public final class SimpleFormButtonClickListener implements Listener {
                 "Select a category to view the cosmetics"
         );
 
-        for (CategoryModel categoryModel : CosmeticRegistry.getInstance().getCategories()) {
-            if (categoryModel.name().equalsIgnoreCase("weekly")) continue;
-
-            simpleWindowForm.addButton(categoryModel.name(), TextFormat.colorize(Hermonia.getInstance().getConfig().getString("cosmetics.form.category." + categoryModel.name() + "-button")));
+        ProfileModel profileModel = ProfileRegistry.getInstance().getSafelyProfile(player.getLoginChainData().getXUID());
+        if (profileModel == null) {
+            throw new IllegalStateException("The player has not been registered yet");
         }
+
+        CosmeticRegistry.getInstance()
+                .getCategories().stream()
+                .filter(categoryModel -> !categoryModel.name().equalsIgnoreCase("weekly"))
+                .sorted(Comparator.comparingInt(CategoryModel::priority))
+                .forEach(categoryModel -> simpleWindowForm.addButton(
+                        categoryModel.name(),
+                        TextFormat.colorize("%s\n&8Unlocked: &t&l%s&r &8- Total: &l&t%s&r".formatted(
+                                Hermonia.getInstance().getConfig().getString("cosmetics.form.category." + categoryModel.name() + "-button"),
+                                profileModel.getUnlockedCosmetics().stream()
+                                        .map(CosmeticRegistry.getInstance()::getCosmetic)
+                                        .filter(Objects::nonNull)
+                                        .filter(cosmeticModel -> cosmeticModel.getCategory().equalsIgnoreCase(categoryModel.name()))
+                                        .count(),
+                                CosmeticRegistry.getInstance().getCosmeticsByCategory(categoryModel.name()).size()
+                        ))
+                ));
 
         simpleWindowForm.addButton(locked ? "main-form" : "categories-back", TextFormat.colorize("&4&lBack"));
 

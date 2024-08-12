@@ -4,6 +4,7 @@ import lombok.NonNull;
 
 public record CategoryModel(
         @NonNull String name,
+        int priority,
         int legendaryShotWidth,
         int rareShotWidth
 ) {

@@ -45,6 +45,7 @@ public final class CosmeticRegistry {
 
             this.categories.add(new CategoryModel(
                     categoryName,
+                    categorySection.getInt("priority", 0),
                     categorySection.getInt("legendary-width", 0),
                     categorySection.getInt("rare-width", 0)
             ));
