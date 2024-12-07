@@ -4,21 +4,16 @@ import cn.nukkit.Player;
 import cn.nukkit.entity.data.Skin;
 import com.google.common.collect.ImmutableMap;
 import it.bitrule.hermonia.Hermonia;
-import it.bitrule.miwiklark.common.Miwiklark;
 import lombok.Data;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import okhttp3.*;
-import okio.BufferedSink;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 
 import java.awt.*;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.util.Map;
 import java.util.UUID;
 
 @RequiredArgsConstructor @Data
@@ -94,19 +89,3 @@ public final class UpdatePlayerSkinAsyncTask implements Runnable {
     }
 }
 
-@RequiredArgsConstructor
-class UpdateRequestBody extends RequestBody {
-
-    private final @NonNull Map<String, Object> data;
-
-    @Nullable
-    @Override
-    public MediaType contentType() {
-        return MediaType.parse("application/json");
-    }
-
-    @Override
-    public void writeTo(@NotNull BufferedSink bufferedSink) throws IOException {
-        bufferedSink.writeUtf8(Miwiklark.GSON.toJson(this.data));
-    }
-}

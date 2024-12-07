@@ -2,16 +2,14 @@ package it.bitrule.hermonia.registry;
 
 import cn.nukkit.utils.Config;
 import cn.nukkit.utils.ConfigSection;
+import it.bitrule.hermonia.model.CategoryModel;
 import it.bitrule.hermonia.model.CosmeticModel;
 import it.bitrule.hermonia.task.UpdatePlayerSkinAsyncTask;
 import lombok.Getter;
 import lombok.NonNull;
 
 import javax.annotation.Nullable;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 
 public final class CosmeticRegistry {
 
@@ -22,7 +20,7 @@ public final class CosmeticRegistry {
      */
     @Getter private final @NonNull Map<String, CosmeticModel> cosmetics = new HashMap<>();
 
-    @Getter private final @NonNull Set<String> categories = new HashSet<>();
+    @Getter private final @NonNull Set<CategoryModel> categories = new HashSet<>();
 
     public void loadAll() {
         Config config = new Config(UpdatePlayerSkinAsyncTask.MAIN_DIRECTORY + "/cosmetics.yml");
@@ -30,19 +28,39 @@ public final class CosmeticRegistry {
             ConfigSection categorySection = config.getSection(categoryName);
             if (categorySection == null) continue;
 
-            for (String cosmeticName : categorySection.getKeys(false)) {
-                ConfigSection cosmeticSection = categorySection.getSection(cosmeticName);
+            ConfigSection valuesSection = categorySection.getSection("values");
+            if (valuesSection == null) continue;
+
+            for (String cosmeticName : valuesSection.getKeys(false)) {
+                ConfigSection cosmeticSection = valuesSection.getSection(cosmeticName);
                 if (cosmeticSection == null) continue;
 
                 this.cosmetics.put(cosmeticName.toLowerCase(), new CosmeticModel(
                     cosmeticName,
                     categoryName,
+                    cosmeticSection.getBoolean("enabled", true),
                     cosmeticSection.getInt("price", 0)
                 ));
             }
 
-            this.categories.add(categoryName);
+            this.categories.add(new CategoryModel(
+                    categoryName,
+                    categorySection.getInt("priority", 0),
+                    categorySection.getInt("legendary-width", 0),
+                    categorySection.getInt("rare-width", 0)
+            ));
         }
+    }
+
+    public @NonNull List<CosmeticModel> getCosmeticsByCategory(@NonNull String category) {
+        List<CosmeticModel> cosmetics = new ArrayList<>();
+        for (CosmeticModel cosmetic : this.cosmetics.values()) {
+            if (!cosmetic.getCategory().equalsIgnoreCase(category)) continue;
+
+            cosmetics.add(cosmetic);
+        }
+
+        return cosmetics;
     }
 
     public @Nullable CosmeticModel getCosmetic(@NonNull String name) {

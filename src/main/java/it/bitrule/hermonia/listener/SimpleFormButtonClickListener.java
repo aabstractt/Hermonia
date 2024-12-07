@@ -1,6 +1,7 @@
 package it.bitrule.hermonia.listener;
 
 import cn.nukkit.Player;
+import cn.nukkit.Server;
 import cn.nukkit.entity.data.Skin;
 import cn.nukkit.event.EventHandler;
 import cn.nukkit.event.Listener;
@@ -10,6 +11,7 @@ import com.denzelcode.form.event.SimpleFormButtonClickEvent;
 import com.denzelcode.form.window.SimpleWindowForm;
 import it.bitrule.hermonia.Hermonia;
 import it.bitrule.hermonia.command.cosmetics.CosmeticDefaultArgumentHandler;
+import it.bitrule.hermonia.model.CategoryModel;
 import it.bitrule.hermonia.model.CosmeticModel;
 import it.bitrule.hermonia.model.ProfileModel;
 import it.bitrule.hermonia.registry.CosmeticRegistry;
@@ -19,8 +21,10 @@ import it.bitrule.miwiklark.common.Miwiklark;
 import it.bitrule.stray.common.utils.concurrency.Promise;
 import lombok.NonNull;
 
-import java.util.HashMap;
-import java.util.Map;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.util.*;
+import java.util.concurrent.ThreadLocalRandom;
 import java.util.stream.Collectors;
 
 public final class SimpleFormButtonClickListener implements Listener {
@@ -32,6 +36,66 @@ public final class SimpleFormButtonClickListener implements Listener {
 
         String formName = ev.getForm().getName();
         String buttonName = ev.getButton().getName();
+
+        ProfileModel profileModel = ProfileRegistry.getInstance().getSafelyProfile(source.getLoginChainData().getXUID());
+        if (profileModel == null) {
+            source.sendMessage(TextFormat.RED + "You have not been registered yet");
+
+            return;
+        }
+
+        if (formName.equalsIgnoreCase("main-gachapon")) {
+            boolean rare = buttonName.equalsIgnoreCase("rare_shot");
+            int cost = rare ? 800 : 1700;
+            if (profileModel.getCoins() < cost) {
+                source.sendMessage(TextFormat.RED + "You don't have enough coins to use the gachapon");
+
+                return;
+            }
+
+            List<CategoryModel> categories = new ArrayList<>(CosmeticRegistry.getInstance().getCategories());
+
+            int totalValues = categories.size();
+            int totalWeight = categories.stream()
+                    .filter(categoryModel -> rare ? categoryModel.rareShotWidth() > 0 : categoryModel.legendaryShotWidth() > 0)
+                    .mapToInt(categoryModel -> rare ? categoryModel.rareShotWidth() : categoryModel.legendaryShotWidth())
+                    .sum();
+            if (totalWeight == 0) return;
+
+            int randomWeight = ThreadLocalRandom.current().nextInt(totalWeight);
+            int randomKey = ThreadLocalRandom.current().nextInt(totalValues);
+
+            CategoryModel reward;
+            while (randomWeight > (reward = categories.get(randomKey)).width(rare)) {
+                randomWeight = ThreadLocalRandom.current().nextInt(totalWeight);
+                randomKey = ThreadLocalRandom.current().nextInt(totalValues);
+            }
+
+            CategoryModel finalReward = reward;
+
+            List<CosmeticModel> cosmetics = CosmeticRegistry.getInstance().getCosmetics().values().stream()
+                    .filter(cosmeticModel -> cosmeticModel.getCategory().equalsIgnoreCase(finalReward.name()))
+                    .toList();
+            CosmeticModel cosmeticModel = cosmetics.get(ThreadLocalRandom.current().nextInt(cosmetics.size()));
+            if (profileModel.getUnlockedCosmetics().contains(cosmeticModel.getName().toLowerCase())) {
+                // Remove 30% of the cost
+                profileModel.setCoins((int) (profileModel.getCoins() - (cost * 0.70)));
+
+                source.sendMessage(TextFormat.GREEN + "You have obtained the cosmetic " + TextFormat.AQUA + cosmeticModel.getName() + TextFormat.GREEN + " but you already have it unlocked! You have been refunded 70% of the cost");
+            } else {
+                profileModel.setCoins(profileModel.getCoins() - cost);
+
+                profileModel.getUnlockedCosmetics().add(cosmeticModel.getName().toLowerCase());
+
+                source.sendMessage(TextFormat.GREEN + "You have obtained the cosmetic " + TextFormat.AQUA + cosmeticModel.getName());
+            }
+
+            Hermonia.getInstance().animateBossbar(source, "&eYou have &6&lUNLOCKED&r&e the cosmetic &u" + cosmeticModel.getName());
+
+            Promise.runAsync(() -> Miwiklark.getRepository(ProfileModel.class).save(profileModel));
+
+            return;
+        }
 
         if (formName.endsWith("main-form")) {
             if (buttonName.equalsIgnoreCase("profile")) {
@@ -47,21 +111,12 @@ public final class SimpleFormButtonClickListener implements Listener {
             }
         }
 
-        ProfileModel profileModel = ProfileRegistry.getInstance().getSafelyProfile(source.getLoginChainData().getXUID());
-        if (profileModel == null) {
-            source.sendMessage(TextFormat.RED + "You have not been registered yet");
-
-            return;
-        }
-
         if (formName.equals("profile-form")) {
             if (buttonName.equalsIgnoreCase("equip")) {
                 showCategories(source, false);
-
-                return;
-            }
-
-            if (buttonName.equalsIgnoreCase("unequip")) {
+            } else if (buttonName.equalsIgnoreCase("profile-back")) {
+                Server.getInstance().dispatchCommand(source, "cosmetics");
+            } else if (buttonName.equalsIgnoreCase("unequip")) {
                 profileModel.setCosmeticSelected(null);
 
                 source.sendMessage(TextFormat.GREEN + "You have unequipped the cosmetic");
@@ -74,18 +129,30 @@ public final class SimpleFormButtonClickListener implements Listener {
                 }
 
                 source.setSkin(originalSkin);
-
-                return;
             }
+
+            return;
         }
 
         if (formName.endsWith("-categories")) {
-            CosmeticDefaultArgumentHandler.showCosmetics(source, buttonName, formName.startsWith("locked-"));
+            if (buttonName.equalsIgnoreCase("main-form")) {
+                Server.getInstance().dispatchCommand(source, "cosmetics");
+            } else if (buttonName.equalsIgnoreCase("categories-back")) {
+                showProfileForm(source);
+            } else {
+                CosmeticDefaultArgumentHandler.showCosmetics(source, buttonName, formName.startsWith("locked-"));
+            }
 
             return;
         }
 
         if (!formName.endsWith("-cosmetics")) return;
+
+        if (buttonName.equalsIgnoreCase("cosmetics-back")) {
+            showCategories(source, formName.startsWith("locked-"));
+
+            return;
+        }
 
         CosmeticModel cosmeticModel = CosmeticRegistry.getInstance().getCosmetic(buttonName);
         if (cosmeticModel == null) {
@@ -94,7 +161,10 @@ public final class SimpleFormButtonClickListener implements Listener {
             return;
         }
 
-        if (!source.isOp() && !profileModel.getUnlockedCosmetics().contains(cosmeticModel.getName().toLowerCase())) {
+        String lastColor = TextFormat.getLastColors(TextFormat.colorize(Hermonia.getInstance().getConfig().getString("cosmetics.form.category." + cosmeticModel.getCategory() + "-button")));
+        if (lastColor.isEmpty()) lastColor = TextFormat.DARK_RED.toString();
+
+        if (!profileModel.getUnlockedCosmetics().contains(cosmeticModel.getName().toLowerCase())) {
             if (cosmeticModel.getPrice() > profileModel.getCoins()) {
                 source.sendMessage(TextFormat.RED + "You don't have enough coins to unlock this cosmetic");
 
@@ -108,6 +178,8 @@ public final class SimpleFormButtonClickListener implements Listener {
 
             source.sendMessage(TextFormat.GREEN + "You have unlocked the cosmetic " + cosmeticModel.getName());
 
+            Hermonia.getInstance().animateBossbar(source, "&eYou have &a&lUNLOCKED&r&e the cosmetic " + lastColor + cosmeticModel.getName());
+
             return;
         }
 
@@ -120,6 +192,8 @@ public final class SimpleFormButtonClickListener implements Listener {
         if (originalSkin == null) {
             throw new IllegalStateException("The original skin is null");
         }
+
+        Hermonia.getInstance().animateBossbar(source, "&eYou have &a&lSELECTED&r&e the cosmetic " + lastColor + cosmeticModel.getName());
 
         Promise.runAsync(() -> {
             Miwiklark.getRepository(ProfileModel.class).save(profileModel);
@@ -135,38 +209,60 @@ public final class SimpleFormButtonClickListener implements Listener {
                 "Select a category to view the cosmetics"
         );
 
-        CosmeticRegistry.getInstance()
-                .getCategories()
-                .forEach(categoryName -> simpleWindowForm.addButton(categoryName, TextFormat.colorize(Hermonia.getInstance().getConfig().getString("cosmetics.form.category." + categoryName + "-button"))));
+        ProfileModel profileModel = ProfileRegistry.getInstance().getSafelyProfile(player.getLoginChainData().getXUID());
+        if (profileModel == null) {
+            throw new IllegalStateException("The player has not been registered yet");
+        }
 
-        player.showFormWindow(simpleWindowForm, 18212);
+        CosmeticRegistry.getInstance()
+                .getCategories().stream()
+                .filter(categoryModel -> !categoryModel.name().equalsIgnoreCase("weekly"))
+                .sorted(Comparator.comparingInt(CategoryModel::priority))
+                .forEach(categoryModel -> simpleWindowForm.addButton(
+                        categoryModel.name(),
+                        TextFormat.colorize("%s\n&8Unlocked: &t&l%s&r &8- Total: &l&t%s&r".formatted(
+                                Hermonia.getInstance().getConfig().getString("cosmetics.form.category." + categoryModel.name() + "-button"),
+                                profileModel.getUnlockedCosmetics().stream()
+                                        .map(CosmeticRegistry.getInstance()::getCosmetic)
+                                        .filter(Objects::nonNull)
+                                        .filter(cosmeticModel -> cosmeticModel.getCategory().equalsIgnoreCase(categoryModel.name()))
+                                        .count(),
+                                CosmeticRegistry.getInstance().getCosmeticsByCategory(categoryModel.name()).size()
+                        ))
+                ));
+
+        simpleWindowForm.addButton(locked ? "main-form" : "categories-back", TextFormat.colorize("&4&lBack"));
+
+        player.showFormWindow(simpleWindowForm);
     }
 
     private void showProfileForm(@NonNull Player player) {
-        ProfileModel profileModel = ProfileRegistry.getInstance().getSafelyProfile(player.getLoginChainData().getXUID());
-        if (profileModel == null) {
-            player.sendMessage(TextFormat.RED + "You have not been registered yet");
+        player.showFormWindow(FormAPI.simpleWindowForm("profile-form", "Profile", getContent(player))
+                .addButton("equip", "Equip a cosmetic")
+                .addButton("unequip", "Unequip current cosmetic")
+                .addButton("profile-back", TextFormat.colorize("&4&lBack"))
+        );
+    }
 
-            return;
+    public static @NonNull String getContent(@NonNull Player source) {
+        ProfileModel profileModel = ProfileRegistry.getInstance().getSafelyProfile(source.getLoginChainData().getXUID());
+        if (profileModel == null) {
+            throw new IllegalStateException("The player has not been registered yet");
         }
 
         Map<String, Integer> cosmeticsUnlocked = new HashMap<>();
-        for (String cosmeticName : profileModel.getUnlockedCosmetics()) {
-            CosmeticModel cosmeticModel = CosmeticRegistry.getInstance().getCosmetic(cosmeticName);
-            if (cosmeticModel == null) continue;
+        for (CosmeticModel cosmeticModel : CosmeticRegistry.getInstance().getCosmetics().values()) {
+            if (!profileModel.getUnlockedCosmetics().contains(cosmeticModel.getName().toLowerCase())) continue;
 
             cosmeticsUnlocked.put(cosmeticModel.getCategory(), cosmeticsUnlocked.getOrDefault(cosmeticModel.getCategory(), 0) + 1);
         }
 
-        SimpleWindowForm simpleWindowForm = FormAPI.simpleWindowForm(
-                "profile-form",
-                "Profile",
-                "Your coins: " + profileModel.getCoins() + "\nCosmetics Unlocked: " + (cosmeticsUnlocked.isEmpty() ? "None" : "\n" + cosmeticsUnlocked.entrySet().stream()
-                        .map(entry -> " - " + TextFormat.colorize(Hermonia.getInstance().getConfig().getString("cosmetics.form.category." + entry.getKey() + "-button")) + TextFormat.GRAY + ": " + entry.getValue())
-                        .collect(Collectors.joining("\n")))
-        );
+        return TextFormat.GRAY + "Your coins: " + TextFormat.GOLD + profileModel.getCoins() + "\n" + TextFormat.GRAY + "Cosmetics Unlocked: " + (cosmeticsUnlocked.isEmpty() ? "None" : "\n" + cosmeticsUnlocked.entrySet().stream()
+                .map(entry -> TextFormat.GRAY + " - " + TextFormat.colorize(Hermonia.getInstance().getConfig().getString("cosmetics.form.category." + entry.getKey() + "-button")) + TextFormat.GRAY + ": " + entry.getValue() + TextFormat.YELLOW + " (" + percentage(CosmeticRegistry.getInstance().getCosmeticsByCategory(entry.getKey()).size(), entry.getValue()) + "%%)")
+                .collect(Collectors.joining("\n")));
+    }
 
-        player.showFormWindow(simpleWindowForm.addButton("equip", "Equip a cosmetic")
-                .addButton("unequip", "Unequip current cosmetic"));
+    private static double percentage(int total, int current) {
+        return new BigDecimal((current * 100.0) / total).setScale(2, RoundingMode.HALF_UP).doubleValue();
     }
 }
