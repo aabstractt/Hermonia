@@ -64,4 +64,4 @@ $RECYCLE.BIN/
 # Windows shortcuts
 *.lnk
 
-plugin/libs/
+!lib/FormAPI.jar
