@@ -32,6 +32,9 @@ dependencies {
     compileOnly libs.fakeinventories.get()
     compileOnly libs.nukkitCommandApi.get()
 
+    compileOnly libs.stray.common.get()
+    compileOnly libs.stray.server.get()
+
     implementation files("lib/FormAPI.jar")
     compileOnly files("lib/nukkit.jar")
 

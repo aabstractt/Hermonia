@@ -6,6 +6,7 @@ import cn.nukkit.event.EventPriority;
 import cn.nukkit.event.Listener;
 import cn.nukkit.event.player.PlayerChatEvent;
 import cn.nukkit.utils.TextFormat;
+import it.bitrule.hermonia.Hermonia;
 import it.bitrule.hermonia.model.ProfileModel;
 import it.bitrule.hermonia.model.TagModel;
 import it.bitrule.hermonia.registry.ProfileRegistry;
@@ -29,14 +30,15 @@ public final class PlayerChatListener implements Listener {
                 .map(TagRegistry.getInstance()::getUnsafeTag)
                 .orElse(null);
 
+        boolean hasSubscription = DateUtils.parseDate(profileModel.getSubscriptionEndDate()) > System.currentTimeMillis();
         String prefix = Optional.ofNullable(profileModel.getSuffixTagSelected())
-                .filter(s -> profileModel.isShowingSuffix() && DateUtils.parseDate(profileModel.getSubscriptionEndDate()) > System.currentTimeMillis())
+                .filter(s -> !profileModel.isShowingSuffix() || hasSubscription)
                 .orElse(tagModel != null ? tagModel.getFormat() : null);
         if (prefix == null) prefix = "";
 
-        ev.setFormat(ev.getFormat().replace(
-                "<first_tag>",
-                TextFormat.colorize(prefix) + " "
-        ));
+        ev.setFormat(ev.getFormat()
+                .replace("<first_tag>", TextFormat.colorize(prefix + "&r") + " ")
+                .replace("<subscription_prefix>", hasSubscription ? TextFormat.colorize(Hermonia.getInstance().getConfig().getString("subscription-prefix", "")) : "")
+        );
     }
 }

@@ -7,8 +7,8 @@ import it.bitrule.hermonia.model.CosmeticModel;
 import it.bitrule.hermonia.task.UpdatePlayerSkinAsyncTask;
 import lombok.Getter;
 import lombok.NonNull;
+import org.jetbrains.annotations.Nullable;
 
-import javax.annotation.Nullable;
 import java.util.*;
 
 public final class CosmeticRegistry {

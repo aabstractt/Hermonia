@@ -5,6 +5,7 @@ import cn.nukkit.item.Item;
 import cn.nukkit.item.ItemNetherStar;
 import cn.nukkit.utils.TextFormat;
 import it.bitrule.cyrus.server.event.inventory.InventoryClickEvent;
+import it.bitrule.hermonia.Hermonia;
 import it.bitrule.hermonia.model.ProfileModel;
 import it.bitrule.hermonia.registry.ProfileRegistry;
 import it.bitrule.menuapi.object.buttons.Button;
@@ -32,14 +33,16 @@ public class CustomTagButton implements ButtonDroppable, Button, ButtonClickable
 
         Item item = new ItemNetherStar()
                 .setCustomName(TextFormat.colorize("&r&b&lCustom Prefix"));
-
         if (System.currentTimeMillis() > DateUtils.parseDate(profileModel.getSubscriptionEndDate())) {
             return item.setLore(TextFormat.colorize("&r&7Click to set a custom prefix.\n&r&cYou need a subscription to use this feature."));
-        } else if (DateUtils.parseDate(profileModel.getSuffixChangedAt()) > System.currentTimeMillis()) {
-            return item.setLore(TextFormat.colorize("&r&7Click to set a custom prefix.\n&r&cYou have a custom suffix active."));
-        } else {
-            return item.setLore(TextFormat.colorize("&r&7Click to set a custom prefix."));
         }
+
+        long suffixChangedAt = DateUtils.parseDate(profileModel.getSuffixChangedAt());
+        if (Hermonia.CUSTOM_PREFIX_COUNTDOWN > System.currentTimeMillis() - suffixChangedAt) {
+            return item.setLore(TextFormat.colorize("&r&4You can change your prefix in " + DateUtils.parseMillis(Hermonia.CUSTOM_PREFIX_COUNTDOWN - (System.currentTimeMillis() - suffixChangedAt))));
+        }
+
+        return item.setLore(TextFormat.colorize("&r&7Click to set a custom prefix."));
     }
 
     @Override
@@ -78,7 +81,9 @@ public class CustomTagButton implements ButtonDroppable, Button, ButtonClickable
                         }
 
                         profileModel.setSuffixTagSelected(wrapper.getText().trim());
-                        profileModel.setSuffixChangedAt(DateUtils.parseLong(System.currentTimeMillis() + DateUtils.parseFromInput("15d")));
+                        profileModel.setSuffixChangedAt(DateUtils.parseLong(System.currentTimeMillis()));
+
+                        source.sendMessage(TextFormat.GREEN + "The prefix has been set to " + TextFormat.colorize(wrapper.getText().trim()));
 
                         Promise.runAsync(() -> Miwiklark.getRepository(ProfileModel.class).save(profileModel));
 

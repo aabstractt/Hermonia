@@ -16,10 +16,7 @@ import it.bitrule.hermonia.command.cosmetics.GachaponArgument;
 import it.bitrule.hermonia.command.cosmetics.SkinArgument;
 import it.bitrule.hermonia.command.tag.TagUnlockArgument;
 import it.bitrule.hermonia.command.tag.TagsDefaultArgumentHandler;
-import it.bitrule.hermonia.listener.PlayerChatListener;
-import it.bitrule.hermonia.listener.PlayerJoinListener;
-import it.bitrule.hermonia.listener.PlayerQuitListener;
-import it.bitrule.hermonia.listener.SimpleFormButtonClickListener;
+import it.bitrule.hermonia.listener.*;
 import it.bitrule.hermonia.model.ProfileModel;
 import it.bitrule.hermonia.registry.CosmeticRegistry;
 import it.bitrule.hermonia.registry.TagRegistry;
@@ -27,6 +24,7 @@ import it.bitrule.miwiklark.common.Miwiklark;
 import it.bitrule.plorex.commands.abstraction.MainCommand;
 import it.bitrule.plorex.commands.abstraction.argument.spec.ArgumentSpec;
 import it.bitrule.plorex.commands.util.Predicates;
+import it.bitrule.stray.common.utils.date.DateUtils;
 import lombok.NonNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -37,6 +35,8 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 
 public final class Hermonia extends PluginBase {
+
+    public static long CUSTOM_PREFIX_COUNTDOWN = -1L;
 
     private static final int MAX_TICKS = 40;
 
@@ -54,6 +54,8 @@ public final class Hermonia extends PluginBase {
 
     @Override
     public void onEnable() {
+        CUSTOM_PREFIX_COUNTDOWN = DateUtils.parseFromInput("10d");
+
         this.saveResource("config.yml");
 
         this.saveDefaultConfig();
@@ -73,6 +75,7 @@ public final class Hermonia extends PluginBase {
         this.getServer().getPluginManager().registerEvents(new PlayerChatListener(), this);
         this.getServer().getPluginManager().registerEvents(new PlayerQuitListener(), this);
 
+        this.getServer().getPluginManager().registerEvents(new PlayerHasSubscriptionListener(), this);
         this.getServer().getPluginManager().registerEvents(new SimpleFormButtonClickListener(), this);
 
         MainCommand tagsCommand = new MainCommand(

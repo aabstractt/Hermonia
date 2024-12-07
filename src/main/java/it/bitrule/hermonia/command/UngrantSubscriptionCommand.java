@@ -17,6 +17,12 @@ public class UngrantSubscriptionCommand extends Command {
 
     @Override
     public boolean execute(CommandSender sender, String commandLabel, String[] args) {
+        if (!sender.hasPermission("hermonia.command.grantsub")) {
+            sender.sendMessage(TextFormat.RED + "You do not have permission to grant a subscription to a player");
+
+            return true;
+        }
+
         if (args.length == 0) {
             sender.sendMessage(TextFormat.RED + "Usage: " + this.getUsage());
 
