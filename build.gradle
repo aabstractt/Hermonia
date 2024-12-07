@@ -24,7 +24,6 @@ dependencies {
     implementation group: 'mysql', name: 'mysql-connector-java', version: '8.0.26'
     implementation group: 'com.squareup.okhttp3', name: 'okhttp', version: '4.11.0'
 
-    compileOnly libs.mot.get()
     compileOnly libs.lombok.get()
     compileOnly libs.menuapi.get()
     compileOnly libs.miwiklark.get()
@@ -34,6 +33,7 @@ dependencies {
     compileOnly libs.nukkitCommandApi.get()
 
     implementation files("lib/FormAPI.jar")
+    compileOnly files("lib/nukkit.jar")
 
     testCompileOnly libs.lombok.get()
     annotationProcessor libs.lombok.get()

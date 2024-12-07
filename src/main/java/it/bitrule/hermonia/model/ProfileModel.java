@@ -47,4 +47,10 @@ public final class ProfileModel implements IModel {
      * The coins of the profile
      */
     private int coins = 0;
+
+    /**
+     * The subscription end date
+     */
+    @SerializedName("subscription_end_date")
+    private @Nullable String subscriptionEndDate = null;
 }

@@ -8,6 +8,8 @@ import cn.nukkit.utils.BossBarColor;
 import cn.nukkit.utils.DummyBossBar;
 import cn.nukkit.utils.TextFormat;
 import com.denzelcode.form.FormAPI;
+import it.bitrule.hermonia.command.GrantSubscriptionCommand;
+import it.bitrule.hermonia.command.UngrantSubscriptionCommand;
 import it.bitrule.hermonia.command.cosmetics.AddCoinsArgument;
 import it.bitrule.hermonia.command.cosmetics.CosmeticDefaultArgumentHandler;
 import it.bitrule.hermonia.command.cosmetics.GachaponArgument;
@@ -28,6 +30,7 @@ import it.bitrule.plorex.commands.util.Predicates;
 import lombok.NonNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -102,9 +105,12 @@ public final class Hermonia extends PluginBase {
         cosmeticCommand.setDefaultHandler(new CosmeticDefaultArgumentHandler());
         cosmeticCommand.injectSuggestions();
 
-        this.getServer().getCommandMap().register("hermonia", cosmeticCommand);
+        this.getServer().getCommandMap().registerAll(
+                "hermonia", List.of(cosmeticCommand, new GrantSubscriptionCommand(), new UngrantSubscriptionCommand())
+        );
 
         FormAPI.init(this);
+
 //        this.getServer().getCommandMap().register("freeprefix", new FreePrefixCommand("freeprefix", "Unlock the free prefix"));
     }
 
