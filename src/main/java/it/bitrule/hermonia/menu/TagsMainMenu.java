@@ -2,6 +2,7 @@ package it.bitrule.hermonia.menu;
 
 import cn.nukkit.inventory.InventoryType;
 import cn.nukkit.utils.TextFormat;
+import it.bitrule.hermonia.menu.button.CustomTagButton;
 import it.bitrule.hermonia.menu.button.RemoveTagButton;
 import it.bitrule.hermonia.menu.button.TagCategoryButton;
 import it.bitrule.hermonia.model.TagModel;
@@ -19,6 +20,7 @@ public final class TagsMainMenu extends InventoryMenu {
 
     public void adjustIntern() {
         this.addButton(new RemoveTagButton(0));
+        this.addButton(new CustomTagButton(8));
 
         List<String> categories = TagRegistry.getInstance().getTags()
                 .stream()

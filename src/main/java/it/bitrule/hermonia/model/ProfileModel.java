@@ -34,6 +34,16 @@ public final class ProfileModel implements IModel {
     @SerializedName("suffix_tag_selected")
     private @Nullable String suffixTagSelected = null;
     /**
+     * The suffix changed at
+     */
+    @SerializedName("suffix_changed_at")
+    private @Nullable String suffixChangedAt = null;
+    /**
+     * The showing suffix
+     */
+    @SerializedName("showing_suffix")
+    private boolean showingSuffix = true;
+    /**
      * The unlocked cosmetics
      */
     private final @NonNull List<String> unlockedCosmetics = new ArrayList<>();

@@ -10,6 +10,7 @@ import it.bitrule.hermonia.model.ProfileModel;
 import it.bitrule.hermonia.model.TagModel;
 import it.bitrule.hermonia.registry.ProfileRegistry;
 import it.bitrule.hermonia.registry.TagRegistry;
+import it.bitrule.stray.common.utils.date.DateUtils;
 import lombok.NonNull;
 
 import java.util.Optional;
@@ -28,15 +29,14 @@ public final class PlayerChatListener implements Listener {
                 .map(TagRegistry.getInstance()::getUnsafeTag)
                 .orElse(null);
 
-        String currentFormat = ev.getFormat();
-        ev.setFormat(
-                currentFormat.replace(
-                        "<first_tag>",
-                        tagModel == null || tagModel.isSuffixOrdered() ? "" : TextFormat.colorize(tagModel.getFormat()) + " "
-                ).replace(
-                        "<second_tag>",
-                        tagModel == null || !tagModel.isSuffixOrdered() ? "" : " " + TextFormat.colorize(tagModel.getFormat()) + " "
-                )
-        );
+        String prefix = Optional.ofNullable(profileModel.getSuffixTagSelected())
+                .filter(s -> profileModel.isShowingSuffix() && DateUtils.parseDate(profileModel.getSubscriptionEndDate()) > System.currentTimeMillis())
+                .orElse(tagModel != null ? tagModel.getFormat() : null);
+        if (prefix == null) prefix = "";
+
+        ev.setFormat(ev.getFormat().replace(
+                "<first_tag>",
+                TextFormat.colorize(prefix) + " "
+        ));
     }
 }
