@@ -39,7 +39,7 @@ public class UngrantSubscriptionCommand extends Command {
         ProfileModel profileModel = ProfileRegistry.getInstance().getSafelyProfile(target.getLoginChainData().getXUID());
         if (profileModel == null) {
             sender.sendMessage(TextFormat.RED + "Player not found");
-        } else if (profileModel.getSubscriptionEndDate() == null || DateUtils.parseDate(profileModel.getSubscriptionEndDate()) > System.currentTimeMillis()) {
+        } else if (profileModel.getSubscriptionEndDate() == null || System.currentTimeMillis() > DateUtils.parseDate(profileModel.getSubscriptionEndDate())) {
             sender.sendMessage(TextFormat.RED + "Player does not have a subscription");
         } else {
             profileModel.setSubscriptionEndDate(null);

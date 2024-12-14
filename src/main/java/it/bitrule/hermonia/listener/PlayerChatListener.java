@@ -32,12 +32,16 @@ public final class PlayerChatListener implements Listener {
 
         boolean hasSubscription = DateUtils.parseDate(profileModel.getSubscriptionEndDate()) > System.currentTimeMillis();
         String prefix = Optional.ofNullable(profileModel.getSuffixTagSelected())
-                .filter(s -> !profileModel.isShowingSuffix() || hasSubscription)
+                .filter(s -> profileModel.isShowingSuffix() && hasSubscription)
                 .orElse(tagModel != null ? tagModel.getFormat() : null);
-        if (prefix == null) prefix = "";
+        if (prefix == null) {
+            prefix = "";
+        } else {
+            prefix += " ";
+        }
 
         ev.setFormat(ev.getFormat()
-                .replace("<first_tag>", TextFormat.colorize(prefix + "&r") + " ")
+                .replace("<first_tag>", TextFormat.colorize(prefix + "&r"))
                 .replace("<subscription_prefix>", hasSubscription ? TextFormat.colorize(Hermonia.getInstance().getConfig().getString("subscription-prefix", "")) : "")
         );
     }

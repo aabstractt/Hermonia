@@ -39,7 +39,7 @@ public class CustomTagButton implements ButtonDroppable, Button, ButtonClickable
 
         long suffixChangedAt = DateUtils.parseDate(profileModel.getSuffixChangedAt());
         if (Hermonia.CUSTOM_PREFIX_COUNTDOWN > System.currentTimeMillis() - suffixChangedAt) {
-            return item.setLore(TextFormat.colorize("&r&4You can change your prefix in " + DateUtils.parseMillis(Hermonia.CUSTOM_PREFIX_COUNTDOWN - (System.currentTimeMillis() - suffixChangedAt))));
+            return item.setLore(TextFormat.colorize("&r&4You can change your prefix in\n&d&l" + DateUtils.parseMillis(Hermonia.CUSTOM_PREFIX_COUNTDOWN - (System.currentTimeMillis() - suffixChangedAt)) + "&r\n&d\n&r&a[Q/Drop Key]&7 to hide/show the custom prefix."));
         }
 
         return item.setLore(TextFormat.colorize("&r&7Click to set a custom prefix."));
@@ -55,12 +55,12 @@ public class CustomTagButton implements ButtonDroppable, Button, ButtonClickable
 
         if (System.currentTimeMillis() > DateUtils.parseDate(profileModel.getSubscriptionEndDate())) {
             source.sendMessage(TextFormat.RED + "You need a subscription to use this feature.");
-        } else if (ev.getClick().isShiftClick()) {
+        } else if (ev.getClick().equals(InventoryClickEvent.ClickType.DROP)) {
             profileModel.setShowingSuffix(!profileModel.isShowingSuffix());
             Promise.runAsync(() -> Miwiklark.getRepository(ProfileModel.class).save(profileModel));
 
             source.sendMessage(TextFormat.GREEN + "The suffix is now " + (profileModel.isShowingSuffix() ? "visible" : "hidden"));
-        } else if (DateUtils.parseDate(profileModel.getSuffixChangedAt()) > System.currentTimeMillis()) {
+        } else if (Hermonia.CUSTOM_PREFIX_COUNTDOWN > System.currentTimeMillis() - DateUtils.parseDate(profileModel.getSuffixChangedAt())) {
             source.sendMessage(TextFormat.RED + "You have a custom suffix active.");
         } else {
             InputWrapper.listenInput(
