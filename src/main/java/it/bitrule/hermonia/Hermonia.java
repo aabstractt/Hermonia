@@ -2,6 +2,7 @@ package it.bitrule.hermonia;
 
 import cn.nukkit.Player;
 import cn.nukkit.Server;
+import cn.nukkit.network.protocol.LevelEventPacket;
 import cn.nukkit.plugin.PluginBase;
 import cn.nukkit.scheduler.TaskHandler;
 import cn.nukkit.utils.BossBarColor;
@@ -74,6 +75,8 @@ public final class Hermonia extends PluginBase {
         this.getServer().getPluginManager().registerEvents(new PlayerJoinListener(), this);
         this.getServer().getPluginManager().registerEvents(new PlayerChatListener(), this);
         this.getServer().getPluginManager().registerEvents(new PlayerQuitListener(), this);
+        this.getServer().getPluginManager().registerEvents(new ChunkLoadListener(), this);
+        this.getServer().getPluginManager().registerEvents(new WeatherChangeListener(), this);
 
         this.getServer().getPluginManager().registerEvents(new PlayerHasSubscriptionListener(), this);
         this.getServer().getPluginManager().registerEvents(new SimpleFormButtonClickListener(), this);
@@ -113,6 +116,20 @@ public final class Hermonia extends PluginBase {
         );
 
         FormAPI.init(this);
+
+        this.getServer().getScheduler().scheduleRepeatingTask(
+                this,
+                () -> {
+                    for (Player player : this.getServer().getOnlinePlayers().values()) {
+                        player.dataPacket(new LevelEventPacket() {{
+                            evid = LevelEventPacket.EVENT_START_RAIN;
+                            data = 10000;
+                        }});
+                    }
+                },
+                20,
+                true
+        );
 
 //        this.getServer().getCommandMap().register("freeprefix", new FreePrefixCommand("freeprefix", "Unlock the free prefix"));
     }
