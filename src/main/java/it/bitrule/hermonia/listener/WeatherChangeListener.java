@@ -10,6 +10,8 @@ public class WeatherChangeListener implements Listener {
 
     @EventHandler (priority = EventPriority.MONITOR)
     public void onWeatherChange(@NonNull WeatherChangeEvent ev) {
-        ev.setCancelled(!ev.toWeatherState());
+        if (!ev.toWeatherState()) return;
+
+        ev.setCancelled();
     }
 }

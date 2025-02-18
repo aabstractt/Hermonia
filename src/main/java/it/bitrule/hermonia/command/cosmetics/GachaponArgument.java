@@ -42,8 +42,11 @@ public final class GachaponArgument extends Argument {
         }
 
         target.showFormWindow(FormAPI.simpleWindowForm("main-gachapon", "Gachapon", "Choose a category")
-                .addButton("rare_shot", TextFormat.colorize("&l&tRare Shot\n&r&g 800 coins"))
-                .addButton("legendary_shot", TextFormat.colorize("&l&uLegendary Shot\n&r&g 1700 coins"))
+                .addButton("common_shot", TextFormat.colorize("&l&sCommon Shot\n&r&g 500 coins"))
+                .addButton("uncommon_shot", TextFormat.colorize("&l&5Uncommon Shot\n&r&g 1000 coins"))
+                .addButton("rare_shot", TextFormat.colorize("&l&6Rare Shot\n&r&g 2000 coins"))
+                .addButton("lucky_shot", TextFormat.colorize("&l&2Lucky Shot\n&r&g 800 coins"))
+                .addButton("extreme_shot", TextFormat.colorize("&l&4Extreme Shot\n&r&g 1500 coins"))
         );
     }
 }

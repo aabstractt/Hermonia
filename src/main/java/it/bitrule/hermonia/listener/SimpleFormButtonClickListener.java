@@ -45,54 +45,50 @@ public final class SimpleFormButtonClickListener implements Listener {
         }
 
         if (formName.equalsIgnoreCase("main-gachapon")) {
-            boolean rare = buttonName.equalsIgnoreCase("rare_shot");
-            int cost = rare ? 800 : 1700;
+            int cost = switch (buttonName) {
+                case "common_shot" -> 500;
+                case "uncommon_shot" -> 1000;
+                case "rare_shot" -> 2000;
+                case "lucky_shot" -> 800;
+                case "extreme_shot" -> 1500;
+                default -> 0;
+            };
+
             if (profileModel.getCoins() < cost) {
                 source.sendMessage(TextFormat.RED + "You don't have enough coins to use the gachapon");
 
                 return;
             }
 
-            List<CategoryModel> categories = new ArrayList<>(CosmeticRegistry.getInstance().getCategories());
+            if (Math.random() <= 0.10) {
+                int divided = cost / 4;
+                profileModel.setCoins(profileModel.getCoins() - divided); // Remove 25% of the cost
+                source.sendMessage(TextFormat.colorize("&4&lBad luck! &r&eYou have unlocked a cosmetics that you already have! You have been refunded 75% of the cost &7(" + divided * 3 + " coins)"));
 
-            int totalValues = categories.size();
-            int totalWeight = categories.stream()
-                    .filter(categoryModel -> rare ? categoryModel.rareShotWidth() > 0 : categoryModel.legendaryShotWidth() > 0)
-                    .mapToInt(categoryModel -> rare ? categoryModel.rareShotWidth() : categoryModel.legendaryShotWidth())
-                    .sum();
-            if (totalWeight == 0) return;
-
-            int randomWeight = ThreadLocalRandom.current().nextInt(totalWeight);
-            int randomKey = ThreadLocalRandom.current().nextInt(totalValues);
-
-            CategoryModel reward;
-            while (randomWeight > (reward = categories.get(randomKey)).width(rare)) {
-                randomWeight = ThreadLocalRandom.current().nextInt(totalWeight);
-                randomKey = ThreadLocalRandom.current().nextInt(totalValues);
-            }
-
-            CategoryModel finalReward = reward;
-
-            List<CosmeticModel> cosmetics = CosmeticRegistry.getInstance().getCosmetics().values().stream()
-                    .filter(cosmeticModel -> cosmeticModel.getCategory().equalsIgnoreCase(finalReward.name()))
-                    .toList();
-            CosmeticModel cosmeticModel = cosmetics.get(ThreadLocalRandom.current().nextInt(cosmetics.size()));
-            if (profileModel.getUnlockedCosmetics().contains(cosmeticModel.getName().toLowerCase())) {
-                // Remove 30% of the cost
-                profileModel.setCoins((int) (profileModel.getCoins() - (cost * 0.70)));
-
-                source.sendMessage(TextFormat.GREEN + "You have obtained the cosmetic " + TextFormat.AQUA + cosmeticModel.getName() + TextFormat.GREEN + " but you already have it unlocked! You have been refunded 70% of the cost");
+                Hermonia.getInstance().animateBossbar(source, "&4&lBad luck! &r&eNo new cosmetics unlocked!");
+            } else if (buttonName.equals("lucky_shot") || buttonName.equals("extreme_shot")) {
+                unlockPercentage(source, profileModel, cost);
             } else {
+                List<CosmeticModel> lockedCosmetics = CosmeticRegistry.getInstance().getCosmetics().values().stream()
+                        .filter(cosmeticModel -> !profileModel.getUnlockedCosmetics().contains(cosmeticModel.getName().toLowerCase()))
+                        .toList();
+                if (lockedCosmetics.isEmpty()) {
+                    source.sendMessage(TextFormat.DARK_RED + "There are no locked cosmetics to unlock");
+
+                    return;
+                }
+
+                CosmeticModel cosmeticModel = lockedCosmetics.get(ThreadLocalRandom.current().nextInt(lockedCosmetics.size()));
                 profileModel.setCoins(profileModel.getCoins() - cost);
 
                 profileModel.getUnlockedCosmetics().add(cosmeticModel.getName().toLowerCase());
 
                 source.sendMessage(TextFormat.GREEN + "You have obtained the cosmetic " + TextFormat.AQUA + cosmeticModel.getName());
+
+                Hermonia.getInstance().animateBossbar(source, "&eYou have &6&lUNLOCKED&r&e the cosmetic &u" + cosmeticModel.getName());
+
+                Promise.runAsync(() -> Miwiklark.getRepository(ProfileModel.class).save(profileModel));
             }
-
-            Hermonia.getInstance().animateBossbar(source, "&eYou have &6&lUNLOCKED&r&e the cosmetic &u" + cosmeticModel.getName());
-
-            Promise.runAsync(() -> Miwiklark.getRepository(ProfileModel.class).save(profileModel));
 
             return;
         }
@@ -202,6 +198,50 @@ public final class SimpleFormButtonClickListener implements Listener {
         });
     }
 
+    private static void unlockPercentage(@NonNull Player source, @NonNull ProfileModel profileModel, int cost) {
+        List<CategoryModel> categories = new ArrayList<>(CosmeticRegistry.getInstance().getCategories());
+
+        boolean lucky = cost == 800;
+        int totalValues = categories.size();
+        int totalWeight = categories.stream()
+                .filter(categoryModel -> (lucky ? categoryModel.rareShotWidth() : categoryModel.legendaryShotWidth()) > 0)
+                .mapToInt(categoryModel -> lucky ? categoryModel.rareShotWidth() : categoryModel.legendaryShotWidth())
+                .sum();
+        if (totalWeight == 0) return;
+
+        int randomWeight = ThreadLocalRandom.current().nextInt(totalWeight);
+        int randomKey = ThreadLocalRandom.current().nextInt(totalValues);
+
+        CategoryModel reward;
+        while (randomWeight > (reward = categories.get(randomKey)).width(lucky)) {
+            randomWeight = ThreadLocalRandom.current().nextInt(totalWeight);
+            randomKey = ThreadLocalRandom.current().nextInt(totalValues);
+        }
+
+        CategoryModel finalReward = reward;
+
+        List<CosmeticModel> cosmetics = CosmeticRegistry.getInstance().getCosmetics().values().stream()
+                .filter(cosmeticModel -> cosmeticModel.getCategory().equalsIgnoreCase(finalReward.name()))
+                .toList();
+        CosmeticModel cosmeticModel = cosmetics.get(ThreadLocalRandom.current().nextInt(cosmetics.size()));
+        if (profileModel.getUnlockedCosmetics().contains(cosmeticModel.getName().toLowerCase())) {
+            // Remove 30% of the cost
+            profileModel.setCoins((int) (profileModel.getCoins() - (cost * 0.70)));
+
+            source.sendMessage(TextFormat.GREEN + "You have obtained the cosmetic " + TextFormat.AQUA + cosmeticModel.getName() + TextFormat.GREEN + " but you already have it unlocked! You have been refunded 70% of the cost");
+        } else {
+            profileModel.setCoins(profileModel.getCoins() - cost);
+
+            profileModel.getUnlockedCosmetics().add(cosmeticModel.getName().toLowerCase());
+
+            source.sendMessage(TextFormat.GREEN + "You have obtained the cosmetic " + TextFormat.AQUA + cosmeticModel.getName());
+        }
+
+        Hermonia.getInstance().animateBossbar(source, "&eYou have &6&lUNLOCKED&r&e the cosmetic &u" + cosmeticModel.getName());
+
+        Promise.runAsync(() -> Miwiklark.getRepository(ProfileModel.class).save(profileModel));
+    }
+
     private void showCategories(@NonNull Player player, boolean locked) {
         SimpleWindowForm simpleWindowForm = FormAPI.simpleWindowForm(
                 (locked ? "locked" : "unlocked") + "-categories",
@@ -221,7 +261,7 @@ public final class SimpleFormButtonClickListener implements Listener {
                 .forEach(categoryModel -> simpleWindowForm.addButton(
                         categoryModel.name(),
                         TextFormat.colorize("%s\n&8Unlocked: &t&l%s&r &8- Total: &l&t%s&r".formatted(
-                                Hermonia.getInstance().getConfig().getString("cosmetics.form.category." + categoryModel.name() + "-button"),
+                                Hermonia.getInstance().getConfig().getString("cosmetics.form.category." + categoryModel.name().toLowerCase() + "-button", "Unknown"),
                                 profileModel.getUnlockedCosmetics().stream()
                                         .map(CosmeticRegistry.getInstance()::getCosmetic)
                                         .filter(Objects::nonNull)
@@ -236,11 +276,10 @@ public final class SimpleFormButtonClickListener implements Listener {
         player.showFormWindow(simpleWindowForm);
     }
 
-    private void showProfileForm(@NonNull Player player) {
+    public static void showProfileForm(@NonNull Player player) {
         player.showFormWindow(FormAPI.simpleWindowForm("profile-form", "Profile", getContent(player))
                 .addButton("equip", "Equip a cosmetic")
                 .addButton("unequip", "Unequip current cosmetic")
-                .addButton("profile-back", TextFormat.colorize("&4&lBack"))
         );
     }
 
@@ -258,7 +297,7 @@ public final class SimpleFormButtonClickListener implements Listener {
         }
 
         return TextFormat.GRAY + "Your coins: " + TextFormat.GOLD + profileModel.getCoins() + "\n" + TextFormat.GRAY + "Cosmetics Unlocked: " + (cosmeticsUnlocked.isEmpty() ? "None" : "\n" + cosmeticsUnlocked.entrySet().stream()
-                .map(entry -> TextFormat.GRAY + " - " + TextFormat.colorize(Hermonia.getInstance().getConfig().getString("cosmetics.form.category." + entry.getKey() + "-button")) + TextFormat.GRAY + ": " + entry.getValue() + TextFormat.YELLOW + " (" + percentage(CosmeticRegistry.getInstance().getCosmeticsByCategory(entry.getKey()).size(), entry.getValue()) + "%%)")
+                .map(entry -> TextFormat.GRAY + " - " + TextFormat.colorize(Hermonia.getInstance().getConfig().getString("cosmetics.form.category." + entry.getKey().toLowerCase() + "-button", entry.getKey())) + TextFormat.GRAY + ": " + entry.getValue() + TextFormat.YELLOW + " (" + percentage(CosmeticRegistry.getInstance().getCosmeticsByCategory(entry.getKey()).size(), entry.getValue()) + "%%)")
                 .collect(Collectors.joining("\n")));
     }
 

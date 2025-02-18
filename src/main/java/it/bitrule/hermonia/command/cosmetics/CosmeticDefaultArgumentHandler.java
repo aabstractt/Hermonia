@@ -28,10 +28,12 @@ public final class CosmeticDefaultArgumentHandler implements DefaultHandler {
             return;
         }
 
-        source.showFormWindow(FormAPI.simpleWindowForm("main-form", "Cosmetics", SimpleFormButtonClickListener.getContent(source))
+        SimpleFormButtonClickListener.showProfileForm(source);
+
+        /*source.showFormWindow(FormAPI.simpleWindowForm("main-form", "Cosmetics", SimpleFormButtonClickListener.getContent(source))
                 .addButton("profile", "Profile")
                 .addButton("categories", "Buy cosmetics")
-        );
+        );*/
     }
 
     public static void showCosmetics(@NonNull Player source, @NonNull String categoryName, boolean locked) {

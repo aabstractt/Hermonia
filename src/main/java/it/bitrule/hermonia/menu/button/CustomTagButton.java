@@ -55,13 +55,8 @@ public class CustomTagButton implements ButtonDroppable, Button, ButtonClickable
 
         if (System.currentTimeMillis() > DateUtils.parseDate(profileModel.getSubscriptionEndDate())) {
             source.sendMessage(TextFormat.RED + "You need a subscription to use this feature.");
-        } else if (ev.getClick().equals(InventoryClickEvent.ClickType.DROP)) {
-            profileModel.setShowingSuffix(!profileModel.isShowingSuffix());
-            Promise.runAsync(() -> Miwiklark.getRepository(ProfileModel.class).save(profileModel));
-
-            source.sendMessage(TextFormat.GREEN + "The suffix is now " + (profileModel.isShowingSuffix() ? "visible" : "hidden"));
         } else if (Hermonia.CUSTOM_PREFIX_COUNTDOWN > System.currentTimeMillis() - DateUtils.parseDate(profileModel.getSuffixChangedAt())) {
-            source.sendMessage(TextFormat.RED + "You have a custom suffix active.");
+            source.sendMessage(TextFormat.RED + "You already have a custom prefix active.");
         } else {
             InputWrapper.listenInput(
                     source,
@@ -96,7 +91,18 @@ public class CustomTagButton implements ButtonDroppable, Button, ButtonClickable
     }
 
     @Override
-    public boolean onDrop(@NonNull MenuViewer viewer) {
-        return false;
+    public boolean onDrop(@NonNull MenuViewer menuViewer) {
+        Player source = menuViewer.toPlayer();
+        if (source == null || !source.isOnline()) return false;
+
+        ProfileModel profileModel = ProfileRegistry.getInstance().getSafelyProfile(source.getLoginChainData().getXUID());
+        if (profileModel == null) return false;
+
+        profileModel.setShowingSuffix(!profileModel.isShowingSuffix());
+        Promise.runAsync(() -> Miwiklark.getRepository(ProfileModel.class).save(profileModel));
+
+        source.sendMessage(TextFormat.GREEN + "The suffix is now " + (profileModel.isShowingSuffix() ? "visible" : "hidden"));
+
+        return true;
     }
 }
