@@ -6,7 +6,6 @@ import cn.nukkit.entity.EntityHuman;
 import cn.nukkit.entity.data.Skin;
 import cn.nukkit.network.protocol.PlayerSkinPacket;
 import cn.nukkit.utils.TextFormat;
-import com.google.common.collect.ImmutableMap;
 import it.bitrule.hermonia.task.UpdatePlayerSkinAsyncTask;
 import it.bitrule.hermonia.task.UpdateRequestBody;
 import it.bitrule.plorex.commands.abstraction.argument.Argument;
@@ -24,6 +23,7 @@ import okhttp3.ResponseBody;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
+import java.util.Map;
 import java.util.UUID;
 
 public final class SkinArgument extends Argument {
@@ -88,10 +88,7 @@ public final class SkinArgument extends Argument {
             Request request = new Request.Builder()
                     .addHeader("X-Infinity-Secret", "91282314323")
                     .url("http://127.0.0.1:9000/api/bytes")
-                    .post(new UpdateRequestBody(ImmutableMap.<String, Object>builder()
-                            .put("name", args[1].toLowerCase())
-                            .build()
-                    ))
+                    .post(new UpdateRequestBody(Map.of("name", args[1].toLowerCase())))
                     .build();
 
             try (final Response response = UpdatePlayerSkinAsyncTask.OK_HTTP_CLIENT.newCall(request).execute()) {
@@ -125,10 +122,8 @@ public final class SkinArgument extends Argument {
                 playerSkinPacket.oldSkinName = skin.getSkinId();
                 playerSkinPacket.skin = skin;
 
-                playerSkinPacket.premium = false;
-
                 for (Player viewer : entity.getViewers().values()) {
-                    viewer.dataPacket(playerSkinPacket.clone());
+                    viewer.dataPacket(playerSkinPacket);
                 }
             } catch (Exception e) {
                 source.sendMessage(TextFormat.RED + "Failed to update the skin for the id " + id);

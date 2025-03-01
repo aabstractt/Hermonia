@@ -15,7 +15,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 public final class TagsMainMenu extends InventoryMenu {
 
     public TagsMainMenu() {
-        super(InventoryType.CHEST, TextFormat.BLUE + "Tags");
+        super(InventoryType.CONTAINER, TextFormat.BLUE + "Tags");
     }
 
     public void adjustIntern() {

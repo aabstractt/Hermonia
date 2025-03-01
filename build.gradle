@@ -27,6 +27,7 @@ dependencies {
     compileOnly libs.lombok.get()
     compileOnly libs.menuapi.get()
     compileOnly libs.miwiklark.get()
+    compileOnly libs.gson.get()
     compileOnly libs.annotations.get()
     compileOnly libs.stray.common.get()
     compileOnly libs.fakeinventories.get()
@@ -35,8 +36,7 @@ dependencies {
     compileOnly libs.stray.common.get()
     compileOnly libs.stray.server.get()
 
-    implementation files("lib/FormAPI.jar")
-    compileOnly files("lib/nukkit.jar")
+    compileOnly files("lib/powernukkitxx.jar")
 
     testCompileOnly libs.lombok.get()
     annotationProcessor libs.lombok.get()

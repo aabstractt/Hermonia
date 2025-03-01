@@ -2,18 +2,17 @@ package it.bitrule.hermonia.task;
 
 import cn.nukkit.Player;
 import cn.nukkit.entity.data.Skin;
-import com.google.common.collect.ImmutableMap;
 import it.bitrule.hermonia.Hermonia;
 import lombok.Data;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import okhttp3.*;
 
-import java.awt.*;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.HashMap;
 import java.util.UUID;
 
 @RequiredArgsConstructor @Data
@@ -44,11 +43,10 @@ public final class UpdatePlayerSkinAsyncTask implements Runnable {
         Request request = new Request.Builder()
                 .addHeader("X-Infinity-Secret", "91282314323")
                 .url("http://127.0.0.1:9000/api/" + this.player.getLoginChainData().getXUID() + "/update")
-                .post(new UpdateRequestBody(ImmutableMap.<String, Object>builder()
-                        .put("skin_data", this.originalSkin.getSkinData().data)
-                        .put("cosmetic_name", this.cosmeticName)
-                        .build()
-                ))
+                .post(new UpdateRequestBody(new HashMap<>() {{
+                    this.put("skin_data", originalSkin.getSkinData().data);
+                    this.put("cosmetic_name", cosmeticName);
+                }}))
                 .build();
 
         try (final Response response = OK_HTTP_CLIENT.newCall(request).execute()) {

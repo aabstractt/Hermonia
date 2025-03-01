@@ -7,7 +7,6 @@ import cn.nukkit.scheduler.TaskHandler;
 import cn.nukkit.utils.BossBarColor;
 import cn.nukkit.utils.DummyBossBar;
 import cn.nukkit.utils.TextFormat;
-import com.denzelcode.form.FormAPI;
 import it.bitrule.hermonia.command.GrantSubscriptionCommand;
 import it.bitrule.hermonia.command.UngrantSubscriptionCommand;
 import it.bitrule.hermonia.command.cosmetics.AddCoinsArgument;
@@ -18,6 +17,7 @@ import it.bitrule.hermonia.command.tag.TagUnlockArgument;
 import it.bitrule.hermonia.command.tag.TagsDefaultArgumentHandler;
 import it.bitrule.hermonia.listener.*;
 import it.bitrule.hermonia.model.ProfileModel;
+import it.bitrule.hermonia.model.misc.AddressModel;
 import it.bitrule.hermonia.registry.CosmeticRegistry;
 import it.bitrule.hermonia.registry.TagRegistry;
 import it.bitrule.miwiklark.common.Miwiklark;
@@ -67,18 +67,23 @@ public final class Hermonia extends PluginBase {
                 "hermonia",
                 "profiles"
         );
+        Miwiklark.addRepository(
+                AddressModel.class,
+                "hermonia",
+                "vpn"
+        );
 
         CosmeticRegistry.getInstance().loadAll();
         TagRegistry.getInstance().loadAll();
 
+        this.getServer().getPluginManager().registerEvents(new PlayerAsyncPreLoginListener(), this);
         this.getServer().getPluginManager().registerEvents(new PlayerJoinListener(), this);
         this.getServer().getPluginManager().registerEvents(new PlayerChatListener(), this);
         this.getServer().getPluginManager().registerEvents(new PlayerQuitListener(), this);
-        //this.getServer().getPluginManager().registerEvents(new ChunkLoadListener(), this);
+        this.getServer().getPluginManager().registerEvents(new ChunkLoadListener(), this);
         this.getServer().getPluginManager().registerEvents(new WeatherChangeListener(), this);
 
         this.getServer().getPluginManager().registerEvents(new PlayerHasSubscriptionListener(), this);
-        this.getServer().getPluginManager().registerEvents(new SimpleFormButtonClickListener(), this);
 
         MainCommand tagsCommand = new MainCommand(
                 "tags",
@@ -113,8 +118,6 @@ public final class Hermonia extends PluginBase {
         this.getServer().getCommandMap().registerAll(
                 "hermonia", List.of(cosmeticCommand, new GrantSubscriptionCommand(), new UngrantSubscriptionCommand())
         );
-
-        FormAPI.init(this);
 
 //        this.getServer().getCommandMap().register("freeprefix", new FreePrefixCommand("freeprefix", "Unlock the free prefix"));
     }

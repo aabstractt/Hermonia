@@ -20,7 +20,7 @@ public final class TagsSelectorMenu extends InventoryMenu {
     private final @NonNull InventoryMenu oldMenu;
 
     public TagsSelectorMenu(@NonNull String category, @NonNull InventoryMenu oldMenu) {
-        super(InventoryType.CHEST, TextFormat.BLUE + "Tags");
+        super(InventoryType.CONTAINER, TextFormat.BLUE + "Tags");
 
         this.category = category;
         this.oldMenu = oldMenu;
