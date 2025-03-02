@@ -1,6 +1,6 @@
 package it.bitrule.hermonia.menu;
 
-import cn.nukkit.inventory.InventoryType;
+import cn.nukkit.inventory.fake.FakeInventoryType;
 import cn.nukkit.item.Item;
 import cn.nukkit.utils.TextFormat;
 import it.bitrule.hermonia.menu.button.RemoveTagButton;
@@ -20,7 +20,7 @@ public final class TagsSelectorMenu extends InventoryMenu {
     private final @NonNull InventoryMenu oldMenu;
 
     public TagsSelectorMenu(@NonNull String category, @NonNull InventoryMenu oldMenu) {
-        super(InventoryType.CONTAINER, TextFormat.BLUE + "Tags");
+        super(FakeInventoryType.CHEST, TextFormat.BLUE + "Tags");
 
         this.category = category;
         this.oldMenu = oldMenu;

@@ -29,12 +29,10 @@ dependencies {
     compileOnly libs.miwiklark.get()
     compileOnly libs.gson.get()
     compileOnly libs.annotations.get()
-    compileOnly libs.stray.common.get()
-    compileOnly libs.fakeinventories.get()
     compileOnly libs.nukkitCommandApi.get()
 
-    compileOnly libs.stray.common.get()
     compileOnly libs.stray.server.get()
+    compileOnly libs.stray.utils.get()
 
     compileOnly files("lib/powernukkitxx.jar")
 
@@ -77,7 +75,7 @@ java {
 
 nukkit {
     main = "it.bitrule.hermonia.Hermonia"
-    api = ["1.0.0"]
+    api = ["2.0.0"]
     version = "${project.version}"
     authors = ["bitrule"]
     description = "${findProperty("plugin-description")}"

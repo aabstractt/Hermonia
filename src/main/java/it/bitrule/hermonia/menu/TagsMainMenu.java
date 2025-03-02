@@ -1,6 +1,6 @@
 package it.bitrule.hermonia.menu;
 
-import cn.nukkit.inventory.InventoryType;
+import cn.nukkit.inventory.fake.FakeInventoryType;
 import cn.nukkit.utils.TextFormat;
 import it.bitrule.hermonia.menu.button.CustomTagButton;
 import it.bitrule.hermonia.menu.button.RemoveTagButton;
@@ -15,7 +15,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 public final class TagsMainMenu extends InventoryMenu {
 
     public TagsMainMenu() {
-        super(InventoryType.CONTAINER, TextFormat.BLUE + "Tags");
+        super(FakeInventoryType.CHEST, TextFormat.BLUE + "Tags");
     }
 
     public void adjustIntern() {

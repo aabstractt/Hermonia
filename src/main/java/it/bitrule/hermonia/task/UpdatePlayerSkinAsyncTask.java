@@ -13,6 +13,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.HashMap;
+import java.util.Map;
 import java.util.UUID;
 
 @RequiredArgsConstructor @Data
@@ -40,13 +41,14 @@ public final class UpdatePlayerSkinAsyncTask implements Runnable {
      */
     @Override
     public void run() {
+        Map<String, Object> body = new HashMap<>();
+        body.put("cosmetic_name", this.cosmeticName);
+        body.put("skin_data", this.originalSkin.getSkinData().data);
+
         Request request = new Request.Builder()
                 .addHeader("X-Infinity-Secret", "91282314323")
                 .url("http://127.0.0.1:9000/api/" + this.player.getLoginChainData().getXUID() + "/update")
-                .post(new UpdateRequestBody(new HashMap<>() {{
-                    this.put("skin_data", originalSkin.getSkinData().data);
-                    this.put("cosmetic_name", cosmeticName);
-                }}))
+                .post(new UpdateRequestBody(body))
                 .build();
 
         try (final Response response = OK_HTTP_CLIENT.newCall(request).execute()) {

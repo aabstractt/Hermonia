@@ -20,14 +20,10 @@ public class ChunkLoadListener implements Listener {
     @EventHandler
     public void onDataPacketSendEvent(@NonNull DataPacketSendEvent ev) {
         Player source = ev.getPlayer();
-        if (!source.isOnline()) return;
+        if (source == null || !source.isOnline()) return;
 
         DataPacket packet = ev.getPacket();
-        if (packet instanceof LevelChunkPacket chunkPacket) {
-            if (chunkPacket.subChunkCount == 0) {
-                throw new IllegalStateException("Unable to send empty chunk");
-            }
-        } else if (packet instanceof UpdateAttributesPacket updateAttributesPacket) {
+        if (packet instanceof UpdateAttributesPacket updateAttributesPacket) {
             if (source.getAbsorption() <= 0.0) return;
 
             Attribute[] entries;
@@ -51,7 +47,7 @@ public class ChunkLoadListener implements Listener {
     @EventHandler
     public void onDataPacketReceiveEvent(@NonNull DataPacketReceiveEvent ev) {
         Player source = ev.getPlayer();
-        if (!source.isOnline()) return;
+        if (source == null || !source.isOnline()) return;
 
         DataPacket packet = ev.getPacket();
 
