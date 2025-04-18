@@ -1,4 +1,4 @@
-package it.bitrule.hermonia.model;
+package it.bitrule.hermonia.components.model;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;

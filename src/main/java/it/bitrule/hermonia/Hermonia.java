@@ -19,8 +19,8 @@ import it.bitrule.hermonia.command.tag.TagUnlockArgument;
 import it.bitrule.hermonia.command.tag.TagsDefaultArgumentHandler;
 import it.bitrule.hermonia.components.SkinProcessor;
 import it.bitrule.hermonia.listener.*;
-import it.bitrule.hermonia.model.ProfileModel;
-import it.bitrule.hermonia.model.misc.AddressModel;
+import it.bitrule.hermonia.components.model.ProfileModel;
+import it.bitrule.hermonia.components.AddressModel;
 import it.bitrule.hermonia.registry.CosmeticRegistry;
 import it.bitrule.hermonia.registry.ProfileRegistry;
 import it.bitrule.hermonia.registry.TagRegistry;
@@ -56,6 +56,10 @@ public final class Hermonia extends PluginBase {
 
         return instance;
     }
+    /**
+     * The skin cache
+     */
+    private final @NonNull Map<String, Skin> originalSkins = new ConcurrentHashMap<>();
 
     private final @NonNull Map<String, AtomicInteger> bossbarAnimations = new ConcurrentHashMap<>();
 
@@ -81,6 +85,7 @@ public final class Hermonia extends PluginBase {
         );
 
         CosmeticRegistry.getInstance().loadAll();
+        ProfileRegistry.getInstance().loadAll();
         TagRegistry.getInstance().loadAll();
 
         this.getServer().getPluginManager().registerEvents(new PlayerAsyncPreLoginListener(), this);
@@ -134,7 +139,7 @@ public final class Hermonia extends PluginBase {
         ProfileModel profileModel = ProfileRegistry.getInstance().getSafelyProfile(player.getLoginChainData().getXUID());
         if (profileModel == null) return false;
 
-        Skin originalSkin = ProfileRegistry.getInstance().getSkinCache(player.getLoginChainData().getXUID());
+        Skin originalSkin = this.getOriginalSkin(player.getLoginChainData().getXUID());
         if (originalSkin == null) {
             throw new IllegalStateException("Unable to find the original skin");
         }
@@ -157,6 +162,28 @@ public final class Hermonia extends PluginBase {
         });
 
         return true;
+    }
+
+    /**
+     * Get the skin cache of a player
+     * @param identifier the identifier of the player
+     * @return the skin cache
+     */
+    public @Nullable Skin getOriginalSkin(@NonNull String identifier) {
+        return this.originalSkins.get(identifier);
+    }
+
+    /**
+     * Set the skin cache of a player
+     * @param identifier the identifier of the player
+     * @param skin the skin cache
+     */
+    public void setOriginalSkin(@NonNull String identifier, @Nullable Skin skin) {
+        if (skin == null) {
+            this.originalSkins.remove(identifier);
+        } else {
+            this.originalSkins.put(identifier, skin);
+        }
     }
 
     public void animateBossbar(@NonNull Player player, @NonNull String text) {

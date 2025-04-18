@@ -7,7 +7,7 @@ import cn.nukkit.item.Item;
 import cn.nukkit.utils.TextFormat;
 import it.bitrule.cyrus.server.event.inventory.InventoryClickEvent;
 import it.bitrule.hermonia.menu.TagsSelectorMenu;
-import it.bitrule.hermonia.model.ProfileModel;
+import it.bitrule.hermonia.components.model.ProfileModel;
 import it.bitrule.hermonia.registry.ProfileRegistry;
 import it.bitrule.menuapi.object.buttons.Button;
 import it.bitrule.menuapi.object.buttons.ButtonClickable;

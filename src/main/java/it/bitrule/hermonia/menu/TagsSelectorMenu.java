@@ -5,7 +5,7 @@ import cn.nukkit.item.Item;
 import cn.nukkit.utils.TextFormat;
 import it.bitrule.hermonia.menu.button.RemoveTagButton;
 import it.bitrule.hermonia.menu.button.TagSelectionButton;
-import it.bitrule.hermonia.model.TagModel;
+import it.bitrule.hermonia.components.model.TagModel;
 import it.bitrule.hermonia.registry.TagRegistry;
 import it.bitrule.menuapi.object.buttons.impl.BackButton;
 import it.bitrule.menuapi.object.inventory.InventoryMenu;

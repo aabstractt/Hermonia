@@ -4,7 +4,7 @@ import cn.nukkit.Player;
 import cn.nukkit.Server;
 import cn.nukkit.utils.TextFormat;
 import it.bitrule.hermonia.Hermonia;
-import it.bitrule.hermonia.model.ProfileModel;
+import it.bitrule.hermonia.components.model.ProfileModel;
 import it.bitrule.hermonia.registry.ProfileRegistry;
 import it.bitrule.miwiklark.common.Miwiklark;
 import it.bitrule.plorex.commands.abstraction.argument.Argument;

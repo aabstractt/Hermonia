@@ -3,7 +3,7 @@ package it.bitrule.hermonia.registry;
 import cn.nukkit.utils.Config;
 import cn.nukkit.utils.ConfigSection;
 import it.bitrule.hermonia.Hermonia;
-import it.bitrule.hermonia.model.TagModel;
+import it.bitrule.hermonia.components.model.TagModel;
 import lombok.Getter;
 import lombok.NonNull;
 import org.jetbrains.annotations.Nullable;

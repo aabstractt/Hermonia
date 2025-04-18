@@ -6,9 +6,9 @@ import cn.nukkit.entity.data.Skin;
 import cn.nukkit.form.window.SimpleForm;
 import cn.nukkit.utils.TextFormat;
 import it.bitrule.hermonia.Hermonia;
-import it.bitrule.hermonia.model.CategoryModel;
-import it.bitrule.hermonia.model.CosmeticModel;
-import it.bitrule.hermonia.model.ProfileModel;
+import it.bitrule.hermonia.components.model.CategoryModel;
+import it.bitrule.hermonia.components.model.CosmeticModel;
+import it.bitrule.hermonia.components.model.ProfileModel;
 import it.bitrule.hermonia.registry.CosmeticRegistry;
 import it.bitrule.hermonia.registry.ProfileRegistry;
 import it.bitrule.miwiklark.common.Miwiklark;
@@ -193,10 +193,10 @@ public final class GachaponArgument extends Argument {
 
         player.sendMessage(TextFormat.GREEN + "You have selected the cosmetic " + cosmeticModel.name());
 
-        Skin originalSkin = profileRegistry.getSkinCache(player.getLoginChainData().getXUID());
+        Skin originalSkin = Hermonia.getInstance().getOriginalSkin(player.getLoginChainData().getXUID());
         if (originalSkin == null) {
             originalSkin = player.getSkin();
-            profileRegistry.setSkinCache(player.getLoginChainData().getXUID(), originalSkin);
+            Hermonia.getInstance().setOriginalSkin(player.getLoginChainData().getXUID(), originalSkin);
         }
 
         Hermonia.getInstance().animateBossbar(player, "&eYou have &a&lSELECTED&r&e the cosmetic " + lastColor + cosmeticModel.name());
@@ -301,7 +301,7 @@ public final class GachaponArgument extends Argument {
 
                     Promise.runAsync(() -> Miwiklark.getRepository(ProfileModel.class).save(profileModel));
 
-                    Skin originalSkin = ProfileRegistry.getInstance().getSkinCache(player.getLoginChainData().getXUID());
+                    Skin originalSkin = Hermonia.getInstance().getOriginalSkin(player.getLoginChainData().getXUID());
                     if (originalSkin == null) {
                         throw new IllegalStateException("The original skin is null");
                     }

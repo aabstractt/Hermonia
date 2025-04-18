@@ -1,8 +1,6 @@
-package it.bitrule.hermonia.model;
+package it.bitrule.hermonia.components.model;
 
-import lombok.Data;
 import lombok.NonNull;
-import lombok.RequiredArgsConstructor;
 
 /**
  * @param bodyPart The body part of the cosmetic

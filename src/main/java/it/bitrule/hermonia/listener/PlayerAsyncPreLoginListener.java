@@ -7,7 +7,7 @@ import cn.nukkit.event.player.PlayerLoginEvent;
 import cn.nukkit.utils.TextFormat;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import it.bitrule.hermonia.model.misc.AddressModel;
+import it.bitrule.hermonia.components.AddressModel;
 import it.bitrule.miwiklark.common.Miwiklark;
 import it.bitrule.stray.common.utils.concurrency.Promise;
 import lombok.NonNull;
@@ -16,7 +16,7 @@ import okhttp3.*;
 import java.io.IOException;
 import java.util.Optional;
 
-import static it.bitrule.hermonia.model.misc.AddressModel.*;
+import static it.bitrule.hermonia.components.AddressModel.*;
 
 public final class PlayerAsyncPreLoginListener implements Listener {
 

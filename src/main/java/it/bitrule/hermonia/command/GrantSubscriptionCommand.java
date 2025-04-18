@@ -5,7 +5,7 @@ import cn.nukkit.Server;
 import cn.nukkit.command.Command;
 import cn.nukkit.command.CommandSender;
 import cn.nukkit.utils.TextFormat;
-import it.bitrule.hermonia.model.ProfileModel;
+import it.bitrule.hermonia.components.model.ProfileModel;
 import it.bitrule.hermonia.registry.ProfileRegistry;
 import it.bitrule.miwiklark.common.Miwiklark;
 import it.bitrule.stray.common.utils.concurrency.Promise;

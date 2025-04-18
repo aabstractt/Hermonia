@@ -1,4 +1,4 @@
-package it.bitrule.hermonia.model;
+package it.bitrule.hermonia.components.model;
 
 import com.google.gson.annotations.SerializedName;
 import it.bitrule.miwiklark.common.repository.model.IModel;
@@ -54,6 +54,16 @@ public final class ProfileModel implements IModel {
      */
     @SerializedName("textures_selected")
     private @NonNull Map<Integer, String> texturesSelected = new HashMap<>();
+
+    /**
+     * The death messages unlocked
+     */
+    private final @NonNull List<String> unlockedMessages = new ArrayList<>();
+    /**
+     * The selected death message
+     */
+    private @Nullable String messageSelected = null;
+
     /**
      * The coins of the profile
      */

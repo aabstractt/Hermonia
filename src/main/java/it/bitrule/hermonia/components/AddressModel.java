@@ -1,4 +1,4 @@
-package it.bitrule.hermonia.model.misc;
+package it.bitrule.hermonia.components;
 
 import com.google.gson.annotations.SerializedName;
 import it.bitrule.miwiklark.common.repository.model.IModel;

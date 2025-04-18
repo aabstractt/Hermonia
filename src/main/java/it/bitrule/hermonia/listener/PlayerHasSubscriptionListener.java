@@ -3,7 +3,7 @@ package it.bitrule.hermonia.listener;
 import cn.nukkit.Player;
 import cn.nukkit.event.EventHandler;
 import cn.nukkit.event.Listener;
-import it.bitrule.hermonia.model.ProfileModel;
+import it.bitrule.hermonia.components.model.ProfileModel;
 import it.bitrule.hermonia.registry.ProfileRegistry;
 import it.bitrule.stray.common.utils.date.DateUtils;
 import it.bitrule.stray.server.event.PlayerHasSubscriptionEvent;
