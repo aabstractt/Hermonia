@@ -2,9 +2,9 @@ package it.bitrule.hermonia.registry;
 
 import cn.nukkit.utils.Config;
 import cn.nukkit.utils.ConfigSection;
+import it.bitrule.hermonia.components.SkinProcessor;
 import it.bitrule.hermonia.model.CategoryModel;
 import it.bitrule.hermonia.model.CosmeticModel;
-import it.bitrule.hermonia.task.UpdatePlayerSkinAsyncTask;
 import lombok.Getter;
 import lombok.NonNull;
 import org.jetbrains.annotations.Nullable;
@@ -23,7 +23,7 @@ public final class CosmeticRegistry {
     @Getter private final @NonNull Set<CategoryModel> categories = new HashSet<>();
 
     public void loadAll() {
-        Config config = new Config(UpdatePlayerSkinAsyncTask.MAIN_DIRECTORY + "/cosmetics.yml");
+        Config config = new Config(SkinProcessor.TMP_DIR+ "/cosmetics.yml");
         for (String categoryName : config.getKeys(false)) {
             ConfigSection categorySection = config.getSection(categoryName);
             if (categorySection == null) continue;

@@ -2,6 +2,8 @@ package it.bitrule.hermonia;
 
 import cn.nukkit.Player;
 import cn.nukkit.Server;
+import cn.nukkit.entity.data.Skin;
+import cn.nukkit.entity.effect.EffectType;
 import cn.nukkit.plugin.PluginBase;
 import cn.nukkit.scheduler.TaskHandler;
 import cn.nukkit.utils.BossBarColor;
@@ -15,19 +17,24 @@ import it.bitrule.hermonia.command.cosmetics.GachaponArgument;
 import it.bitrule.hermonia.command.cosmetics.SkinArgument;
 import it.bitrule.hermonia.command.tag.TagUnlockArgument;
 import it.bitrule.hermonia.command.tag.TagsDefaultArgumentHandler;
+import it.bitrule.hermonia.components.SkinProcessor;
 import it.bitrule.hermonia.listener.*;
 import it.bitrule.hermonia.model.ProfileModel;
 import it.bitrule.hermonia.model.misc.AddressModel;
 import it.bitrule.hermonia.registry.CosmeticRegistry;
+import it.bitrule.hermonia.registry.ProfileRegistry;
 import it.bitrule.hermonia.registry.TagRegistry;
 import it.bitrule.miwiklark.common.Miwiklark;
 import it.bitrule.plorex.commands.abstraction.MainCommand;
 import it.bitrule.plorex.commands.abstraction.argument.spec.ArgumentSpec;
 import it.bitrule.plorex.commands.util.Predicates;
+import it.bitrule.stray.common.utils.concurrency.Promise;
 import it.bitrule.stray.common.utils.date.DateUtils;
 import lombok.NonNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -82,6 +89,7 @@ public final class Hermonia extends PluginBase {
         this.getServer().getPluginManager().registerEvents(new PlayerQuitListener(), this);
         this.getServer().getPluginManager().registerEvents(new ChunkLoadListener(), this);
         this.getServer().getPluginManager().registerEvents(new WeatherChangeListener(), this);
+        this.getServer().getPluginManager().registerEvents(new EntityEffectListener(), this);
 
         this.getServer().getPluginManager().registerEvents(new PlayerHasSubscriptionListener(), this);
 
@@ -120,6 +128,32 @@ public final class Hermonia extends PluginBase {
         );
 
 //        this.getServer().getCommandMap().register("freeprefix", new FreePrefixCommand("freeprefix", "Unlock the free prefix"));
+    }
+
+    public boolean overwriteSkin(@NonNull Player player) {
+        ProfileModel profileModel = ProfileRegistry.getInstance().getSafelyProfile(player.getLoginChainData().getXUID());
+        if (profileModel == null) return false;
+
+        Skin originalSkin = ProfileRegistry.getInstance().getSkinCache(player.getLoginChainData().getXUID());
+        if (originalSkin == null) {
+            throw new IllegalStateException("Unable to find the original skin");
+        }
+
+        String cosmeticName = profileModel.getCosmeticSelected();
+        if (cosmeticName == null) return false;
+
+        Promise.runAsync(() -> {
+            SkinProcessor skinProcessor = SkinProcessor.create(player, new ArrayList<>(){{ add(cosmeticName); }});
+
+            try {
+                skinProcessor.beforeInit(originalSkin.getSkinData().data);
+                skinProcessor.perform(!player.hasEffect(EffectType.INVISIBILITY));
+            } catch (IOException e) {
+                player.kick(TextFormat.RED + "Unable to initialize skin data");
+            }
+        });
+
+        return true;
     }
 
     public void animateBossbar(@NonNull Player player, @NonNull String text) {

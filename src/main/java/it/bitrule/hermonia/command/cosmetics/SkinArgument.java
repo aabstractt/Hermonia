@@ -6,8 +6,7 @@ import cn.nukkit.entity.EntityHuman;
 import cn.nukkit.entity.data.Skin;
 import cn.nukkit.network.protocol.PlayerSkinPacket;
 import cn.nukkit.utils.TextFormat;
-import it.bitrule.hermonia.task.UpdatePlayerSkinAsyncTask;
-import it.bitrule.hermonia.task.UpdateRequestBody;
+import it.bitrule.hermonia.components.SkinProcessor;
 import it.bitrule.plorex.commands.abstraction.argument.Argument;
 import it.bitrule.plorex.commands.abstraction.argument.spec.ArgumentSpec;
 import it.bitrule.plorex.commands.abstraction.argument.spec.PermissionSpec;
@@ -16,14 +15,10 @@ import it.bitrule.plorex.commands.util.Predicates;
 import it.bitrule.stray.common.utils.JavaUtils;
 import it.bitrule.stray.common.utils.concurrency.Promise;
 import lombok.NonNull;
-import okhttp3.Request;
-import okhttp3.Response;
-import okhttp3.ResponseBody;
 
+import javax.imageio.ImageIO;
 import java.io.File;
-import java.io.IOException;
 import java.nio.file.Files;
-import java.util.Map;
 import java.util.UUID;
 
 public final class SkinArgument extends Argument {
@@ -65,7 +60,7 @@ public final class SkinArgument extends Argument {
             return;
         }
 
-        File mainFile = new File(UpdatePlayerSkinAsyncTask.MAIN_DIRECTORY + "/server/" + args[1].toLowerCase());
+        File mainFile = new File(SkinProcessor.TMP_DIR + "/server/" + args[1].toLowerCase());
         if (!mainFile.isDirectory()) {
             commandActor.sendMessage(TextFormat.RED + "The id " + id + " does not exist");
 
@@ -85,29 +80,14 @@ public final class SkinArgument extends Argument {
         }
 
         Promise.runAsync(() -> {
-            Request request = new Request.Builder()
-                    .addHeader("X-Infinity-Secret", "91282314323")
-                    .url("http://127.0.0.1:9000/api/bytes")
-                    .post(new UpdateRequestBody(Map.of("name", args[1].toLowerCase())))
-                    .build();
-
-            try (final Response response = UpdatePlayerSkinAsyncTask.OK_HTTP_CLIENT.newCall(request).execute()) {
-                if (!response.isSuccessful()) {
-                    throw new IOException("Unexpected code " + response);
-                }
-
-                ResponseBody responseBody = response.body();
-                if (responseBody == null) {
-                    throw new IOException("Response body is null");
-                }
-
+            try {
                 String fileContents = new String(Files.readAllBytes(new File(mainFile, "geo.json").toPath()));
                 if (fileContents.isEmpty()) {
                     throw new IllegalArgumentException("Invalid cosmetic file");
                 }
 
                 Skin skin = new Skin();
-                skin.setSkinData(responseBody.bytes());
+                skin.setSkinData(ImageIO.read(new File(mainFile, "img.png")));
 
                 skin.setSkinId(UUID.randomUUID().toString());
                 skin.setCapeData(new byte[0]);
@@ -126,7 +106,8 @@ public final class SkinArgument extends Argument {
                     viewer.dataPacket(playerSkinPacket);
                 }
             } catch (Exception e) {
-                source.sendMessage(TextFormat.RED + "Failed to update the skin for the id " + id);
+                commandActor.sendMessage(TextFormat.RED + "An error occurred while processing the skin: " + e.getMessage());
+                e.printStackTrace(System.err);
             }
         });
     }

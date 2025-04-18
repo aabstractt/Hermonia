@@ -11,7 +11,6 @@ import it.bitrule.hermonia.model.CosmeticModel;
 import it.bitrule.hermonia.model.ProfileModel;
 import it.bitrule.hermonia.registry.CosmeticRegistry;
 import it.bitrule.hermonia.registry.ProfileRegistry;
-import it.bitrule.hermonia.task.UpdatePlayerSkinAsyncTask;
 import it.bitrule.miwiklark.common.Miwiklark;
 import it.bitrule.plorex.commands.abstraction.argument.Argument;
 import it.bitrule.plorex.commands.abstraction.argument.spec.ArgumentSpec;
@@ -168,7 +167,8 @@ public final class GachaponArgument extends Argument {
     }
 
     private static void equip(@NonNull Player player, @NonNull String cosmeticName) {
-        ProfileModel profileModel = ProfileRegistry.getInstance().getSafelyProfile(player.getLoginChainData().getXUID());
+        ProfileRegistry profileRegistry = ProfileRegistry.getInstance();
+        ProfileModel profileModel = profileRegistry.getSafelyProfile(player.getLoginChainData().getXUID());
         if (profileModel == null) {
             throw new IllegalStateException("The player has not been registered yet");
         }
@@ -193,10 +193,10 @@ public final class GachaponArgument extends Argument {
 
         player.sendMessage(TextFormat.GREEN + "You have selected the cosmetic " + cosmeticModel.getName());
 
-        ProfileRegistry.getInstance().setSkinCache(player.getLoginChainData().getXUID(), player.getSkin());
-        Skin originalSkin = ProfileRegistry.getInstance().getSkinCache(player.getLoginChainData().getXUID());
+        Skin originalSkin = profileRegistry.getSkinCache(player.getLoginChainData().getXUID());
         if (originalSkin == null) {
-            throw new IllegalStateException("The original skin is null");
+            originalSkin = player.getSkin();
+            profileRegistry.setSkinCache(player.getLoginChainData().getXUID(), originalSkin);
         }
 
         Hermonia.getInstance().animateBossbar(player, "&eYou have &a&lSELECTED&r&e the cosmetic " + lastColor + cosmeticModel.getName());
@@ -204,7 +204,7 @@ public final class GachaponArgument extends Argument {
         Promise.runAsync(() -> {
             Miwiklark.getRepository(ProfileModel.class).save(profileModel);
 
-            new UpdatePlayerSkinAsyncTask(player, cosmeticModel.getName(), originalSkin).run();
+            Hermonia.getInstance().overwriteSkin(player);
         });
     }
 

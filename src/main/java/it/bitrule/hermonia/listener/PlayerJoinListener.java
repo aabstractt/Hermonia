@@ -6,16 +6,12 @@ import cn.nukkit.event.EventHandler;
 import cn.nukkit.event.Listener;
 import cn.nukkit.event.player.PlayerJoinEvent;
 import cn.nukkit.utils.TextFormat;
+import it.bitrule.hermonia.Hermonia;
 import it.bitrule.hermonia.model.ProfileModel;
-import it.bitrule.hermonia.registry.CosmeticRegistry;
 import it.bitrule.hermonia.registry.ProfileRegistry;
-import it.bitrule.hermonia.task.UpdatePlayerSkinAsyncTask;
 import it.bitrule.miwiklark.common.Miwiklark;
 import it.bitrule.stray.common.utils.concurrency.Promise;
 import lombok.NonNull;
-
-import java.awt.*;
-import java.util.Optional;
 
 
 public final class PlayerJoinListener implements Listener {
@@ -47,9 +43,7 @@ public final class PlayerJoinListener implements Listener {
 
             ProfileRegistry.getInstance().setSkinCache(player.getLoginChainData().getXUID(), skin);
 
-            Optional.ofNullable(profileModel.getCosmeticSelected())
-                    .map(CosmeticRegistry.getInstance()::getCosmetic)
-                    .ifPresent(cosmeticModel -> new UpdatePlayerSkinAsyncTask(player, cosmeticModel.getName(), skin).run());
+            Hermonia.getInstance().overwriteSkin(player);
         });
     }
 }
