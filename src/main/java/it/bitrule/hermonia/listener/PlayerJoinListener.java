@@ -38,8 +38,6 @@ public final class PlayerJoinListener implements Listener {
             return;
         }
 
-        System.out.println("Player " + player.getName() + " joined with skin length " + skin.getSkinData().data.length);
-
         Promise.runAsync(() -> {
             ProfileModel profileModel = Miwiklark.getRepository(ProfileModel.class)
                     .findOne(player.getLoginChainData().getXUID())

@@ -1,7 +1,9 @@
 package it.bitrule.hermonia.task;
 
 import cn.nukkit.Player;
+import cn.nukkit.Server;
 import cn.nukkit.entity.data.Skin;
+import cn.nukkit.network.protocol.PlayerSkinPacket;
 import it.bitrule.hermonia.Hermonia;
 import lombok.Data;
 import lombok.NonNull;
@@ -68,7 +70,15 @@ public final class UpdatePlayerSkinAsyncTask implements Runnable {
             skin.setGeometryName("geometry.humanoid.custom");
             skin.setGeometryData(readCosmeticFile(this.cosmeticName));
 
-            player.setSkin(skin);
+            this.player.setSkin(skin);
+
+            PlayerSkinPacket skinPacket = new PlayerSkinPacket();
+            skinPacket.uuid = this.player.getUniqueId();
+            skinPacket.skin = skin;
+            skinPacket.newSkinName = skin.getSkinId();
+            skinPacket.oldSkinName = "";
+            Server.broadcastPacket(Server.getInstance().getOnlinePlayers().values(), skinPacket);
+
         } catch (IOException e) {
             Hermonia.getInstance().getLogger().error("Failed to update the skin for " + this.player.getName(), e);
         }

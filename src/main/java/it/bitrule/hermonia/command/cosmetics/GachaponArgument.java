@@ -184,20 +184,7 @@ public final class GachaponArgument extends Argument {
         if (lastColor.isEmpty()) lastColor = TextFormat.DARK_RED.toString();
 
         if (!profileModel.getUnlockedCosmetics().contains(cosmeticModel.getName().toLowerCase())) {
-            if (cosmeticModel.getPrice() > profileModel.getCoins()) {
-                player.sendMessage(TextFormat.RED + "You don't have enough coins to unlock this cosmetic");
-
-                return;
-            }
-
-            profileModel.setCoins(profileModel.getCoins() - cosmeticModel.getPrice());
-            profileModel.getUnlockedCosmetics().add(cosmeticModel.getName().toLowerCase());
-
-            Promise.runAsync(() -> Miwiklark.getRepository(ProfileModel.class).save(profileModel));
-
-            player.sendMessage(TextFormat.GREEN + "You have unlocked the cosmetic " + cosmeticModel.getName());
-
-            Hermonia.getInstance().animateBossbar(player, "&eYou have &a&lUNLOCKED&r&e the cosmetic " + lastColor + cosmeticModel.getName());
+            player.sendMessage(TextFormat.RED + "The cosmetic does not exist");
 
             return;
         }
@@ -246,7 +233,7 @@ public final class GachaponArgument extends Argument {
                 .content("Select a cosmetic to select or unlock it");
 
         for (CosmeticModel cosmeticModel : filtered) {
-            if (profileModel.getUnlockedCosmetics().contains(cosmeticModel.getName().toLowerCase())) continue;
+            if (!profileModel.getUnlockedCosmetics().contains(cosmeticModel.getName().toLowerCase())) continue;
 
             form.addButton(
                     TextFormat.colorize(Hermonia.getInstance().getConfig().getString("cosmetics.form.unlocked-button")
