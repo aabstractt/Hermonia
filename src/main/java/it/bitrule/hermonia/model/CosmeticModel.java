@@ -4,12 +4,13 @@ import lombok.Data;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 
-@RequiredArgsConstructor @Data
-public final class CosmeticModel {
-
-    private final @NonNull String name;
-    private final @NonNull String category;
-    private final boolean enabled;
-
-    private final int price;
-}
+/**
+ * @param bodyPart The body part of the cosmetic
+ */
+public record CosmeticModel(
+        @NonNull String name,
+        @NonNull String category,
+        boolean enabled,
+        int price,
+        int bodyPart
+) { }

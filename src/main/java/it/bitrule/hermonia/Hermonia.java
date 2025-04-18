@@ -139,11 +139,14 @@ public final class Hermonia extends PluginBase {
             throw new IllegalStateException("Unable to find the original skin");
         }
 
-        String cosmeticName = profileModel.getCosmeticSelected();
-        if (cosmeticName == null) return false;
+        if (profileModel.getTexturesSelected().isEmpty()) {
+            player.setSkin(originalSkin);
+
+            return false;
+        }
 
         Promise.runAsync(() -> {
-            SkinProcessor skinProcessor = SkinProcessor.create(player, new ArrayList<>(){{ add(cosmeticName); }});
+            SkinProcessor skinProcessor = SkinProcessor.create(player, new ArrayList<>(profileModel.getTexturesSelected().values()));
 
             try {
                 skinProcessor.beforeInit(originalSkin.getSkinData().data);

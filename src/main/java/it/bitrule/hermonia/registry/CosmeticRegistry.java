@@ -36,10 +36,11 @@ public final class CosmeticRegistry {
                 if (cosmeticSection == null) continue;
 
                 this.cosmetics.put(cosmeticName.toLowerCase(), new CosmeticModel(
-                    cosmeticName,
-                    categoryName,
-                    cosmeticSection.getBoolean("enabled", true),
-                    cosmeticSection.getInt("price", 0)
+                        cosmeticName,
+                        categoryName,
+                        cosmeticSection.getBoolean("enabled", true),
+                        cosmeticSection.getInt("price", 0),
+                        cosmeticSection.getInt("body-part", 0)
                 ));
             }
 
@@ -55,7 +56,7 @@ public final class CosmeticRegistry {
     public @NonNull List<CosmeticModel> getCosmeticsByCategory(@NonNull String category) {
         List<CosmeticModel> cosmetics = new ArrayList<>();
         for (CosmeticModel cosmetic : this.cosmetics.values()) {
-            if (!cosmetic.getCategory().equalsIgnoreCase(category)) continue;
+            if (!cosmetic.category().equalsIgnoreCase(category)) continue;
 
             cosmetics.add(cosmetic);
         }

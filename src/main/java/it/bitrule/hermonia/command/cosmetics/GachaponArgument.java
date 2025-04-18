@@ -90,7 +90,7 @@ public final class GachaponArgument extends Argument {
                 unlockPercentage(target, profileModel, cost);
             } else {
                 List<CosmeticModel> lockedCosmetics = CosmeticRegistry.getInstance().getCosmetics().values().stream()
-                        .filter(cosmeticModel -> !profileModel.getUnlockedCosmetics().contains(cosmeticModel.getName().toLowerCase()))
+                        .filter(cosmeticModel -> !profileModel.getUnlockedCosmetics().contains(cosmeticModel.name().toLowerCase()))
                         .toList();
                 if (lockedCosmetics.isEmpty()) {
                     target.sendMessage(TextFormat.DARK_RED + "There are no locked cosmetics to unlock");
@@ -101,11 +101,11 @@ public final class GachaponArgument extends Argument {
                 CosmeticModel cosmeticModel = lockedCosmetics.get(ThreadLocalRandom.current().nextInt(lockedCosmetics.size()));
                 profileModel.setCoins(profileModel.getCoins() - cost);
 
-                profileModel.getUnlockedCosmetics().add(cosmeticModel.getName().toLowerCase());
+                profileModel.getUnlockedCosmetics().add(cosmeticModel.name().toLowerCase());
 
-                target.sendMessage(TextFormat.GREEN + "You have obtained the cosmetic " + TextFormat.AQUA + cosmeticModel.getName());
+                target.sendMessage(TextFormat.GREEN + "You have obtained the cosmetic " + TextFormat.AQUA + cosmeticModel.name());
 
-                Hermonia.getInstance().animateBossbar(target, "&eYou have &6&lUNLOCKED&r&e the cosmetic &u" + cosmeticModel.getName());
+                Hermonia.getInstance().animateBossbar(target, "&eYou have &6&lUNLOCKED&r&e the cosmetic &u" + cosmeticModel.name());
 
                 Promise.runAsync(() -> Miwiklark.getRepository(ProfileModel.class).save(profileModel));
             }
@@ -145,23 +145,23 @@ public final class GachaponArgument extends Argument {
         CategoryModel finalReward = reward;
 
         List<CosmeticModel> cosmetics = CosmeticRegistry.getInstance().getCosmetics().values().stream()
-                .filter(cosmeticModel -> cosmeticModel.getCategory().equalsIgnoreCase(finalReward.name()))
+                .filter(cosmeticModel -> cosmeticModel.category().equalsIgnoreCase(finalReward.name()))
                 .toList();
         CosmeticModel cosmeticModel = cosmetics.get(ThreadLocalRandom.current().nextInt(cosmetics.size()));
-        if (profileModel.getUnlockedCosmetics().contains(cosmeticModel.getName().toLowerCase())) {
+        if (profileModel.getUnlockedCosmetics().contains(cosmeticModel.name().toLowerCase())) {
             // Remove 30% of the cost
             profileModel.setCoins((int) (profileModel.getCoins() - (cost * 0.70)));
 
-            source.sendMessage(TextFormat.GREEN + "You have obtained the cosmetic " + TextFormat.AQUA + cosmeticModel.getName() + TextFormat.GREEN + " but you already have it unlocked! You have been refunded 70% of the cost");
+            source.sendMessage(TextFormat.GREEN + "You have obtained the cosmetic " + TextFormat.AQUA + cosmeticModel.name() + TextFormat.GREEN + " but you already have it unlocked! You have been refunded 70% of the cost");
         } else {
             profileModel.setCoins(profileModel.getCoins() - cost);
 
-            profileModel.getUnlockedCosmetics().add(cosmeticModel.getName().toLowerCase());
+            profileModel.getUnlockedCosmetics().add(cosmeticModel.name().toLowerCase());
 
-            source.sendMessage(TextFormat.GREEN + "You have obtained the cosmetic " + TextFormat.AQUA + cosmeticModel.getName());
+            source.sendMessage(TextFormat.GREEN + "You have obtained the cosmetic " + TextFormat.AQUA + cosmeticModel.name());
         }
 
-        Hermonia.getInstance().animateBossbar(source, "&eYou have &6&lUNLOCKED&r&e the cosmetic &u" + cosmeticModel.getName());
+        Hermonia.getInstance().animateBossbar(source, "&eYou have &6&lUNLOCKED&r&e the cosmetic &u" + cosmeticModel.name());
 
         Promise.runAsync(() -> Miwiklark.getRepository(ProfileModel.class).save(profileModel));
     }
@@ -180,18 +180,18 @@ public final class GachaponArgument extends Argument {
             return;
         }
 
-        String lastColor = TextFormat.getLastColors(TextFormat.colorize(Hermonia.getInstance().getConfig().getString("cosmetics.form.category." + cosmeticModel.getCategory() + "-button")));
+        String lastColor = TextFormat.getLastColors(TextFormat.colorize(Hermonia.getInstance().getConfig().getString("cosmetics.form.category." + cosmeticModel.category() + "-button")));
         if (lastColor.isEmpty()) lastColor = TextFormat.DARK_RED.toString();
 
-        if (!profileModel.getUnlockedCosmetics().contains(cosmeticModel.getName().toLowerCase())) {
+        if (!profileModel.getUnlockedCosmetics().contains(cosmeticModel.name().toLowerCase())) {
             player.sendMessage(TextFormat.RED + "The cosmetic does not exist");
 
             return;
         }
 
-        profileModel.setCosmeticSelected(cosmeticModel.getName().toLowerCase());
+        profileModel.getTexturesSelected().put(cosmeticModel.bodyPart(), cosmeticModel.name().toLowerCase());
 
-        player.sendMessage(TextFormat.GREEN + "You have selected the cosmetic " + cosmeticModel.getName());
+        player.sendMessage(TextFormat.GREEN + "You have selected the cosmetic " + cosmeticModel.name());
 
         Skin originalSkin = profileRegistry.getSkinCache(player.getLoginChainData().getXUID());
         if (originalSkin == null) {
@@ -199,7 +199,7 @@ public final class GachaponArgument extends Argument {
             profileRegistry.setSkinCache(player.getLoginChainData().getXUID(), originalSkin);
         }
 
-        Hermonia.getInstance().animateBossbar(player, "&eYou have &a&lSELECTED&r&e the cosmetic " + lastColor + cosmeticModel.getName());
+        Hermonia.getInstance().animateBossbar(player, "&eYou have &a&lSELECTED&r&e the cosmetic " + lastColor + cosmeticModel.name());
 
         Promise.runAsync(() -> {
             Miwiklark.getRepository(ProfileModel.class).save(profileModel);
@@ -220,7 +220,7 @@ public final class GachaponArgument extends Argument {
                 .getCosmetics()
                 .values()
                 .stream()
-                .filter(cosmeticModel -> cosmeticModel.getCategory().equalsIgnoreCase(categoryName))
+                .filter(cosmeticModel -> cosmeticModel.category().equalsIgnoreCase(categoryName))
                 .toList();
         if (filtered.isEmpty()) {
             player.sendMessage(TextFormat.RED + "No cosmetics found for the category " + categoryName);
@@ -233,14 +233,14 @@ public final class GachaponArgument extends Argument {
                 .content("Select a cosmetic to select or unlock it");
 
         for (CosmeticModel cosmeticModel : filtered) {
-            if (!profileModel.getUnlockedCosmetics().contains(cosmeticModel.getName().toLowerCase())) continue;
+            if (!profileModel.getUnlockedCosmetics().contains(cosmeticModel.name().toLowerCase())) continue;
 
             form.addButton(
                     TextFormat.colorize(Hermonia.getInstance().getConfig().getString("cosmetics.form.unlocked-button")
-                            .replaceAll("<price>", String.valueOf(cosmeticModel.getPrice()))
-                            .replaceAll("<cosmetic>", cosmeticModel.getName())
+                            .replaceAll("<price>", String.valueOf(cosmeticModel.price()))
+                            .replaceAll("<cosmetic>", cosmeticModel.name())
                     ),
-                    _void -> equip(player, cosmeticModel.getName())
+                    _void -> equip(player, cosmeticModel.name())
             );
         }
 
@@ -256,9 +256,9 @@ public final class GachaponArgument extends Argument {
 
         Map<String, Integer> cosmeticsUnlocked = new HashMap<>();
         for (CosmeticModel cosmeticModel : CosmeticRegistry.getInstance().getCosmetics().values()) {
-            if (!profileModel.getUnlockedCosmetics().contains(cosmeticModel.getName().toLowerCase())) continue;
+            if (!profileModel.getUnlockedCosmetics().contains(cosmeticModel.name().toLowerCase())) continue;
 
-            cosmeticsUnlocked.put(cosmeticModel.getCategory(), cosmeticsUnlocked.getOrDefault(cosmeticModel.getCategory(), 0) + 1);
+            cosmeticsUnlocked.put(cosmeticModel.category(), cosmeticsUnlocked.getOrDefault(cosmeticModel.category(), 0) + 1);
         }
 
         new SimpleForm()
@@ -284,7 +284,7 @@ public final class GachaponArgument extends Argument {
                                                     profileModel.getUnlockedCosmetics().stream()
                                                             .map(CosmeticRegistry.getInstance()::getCosmetic)
                                                             .filter(Objects::nonNull)
-                                                            .filter(cosmeticModel -> cosmeticModel.getCategory().equalsIgnoreCase(categoryModel.name()))
+                                                            .filter(cosmeticModel -> cosmeticModel.category().equalsIgnoreCase(categoryModel.name()))
                                                             .count(),
                                                     CosmeticRegistry.getInstance().getCosmeticsByCategory(categoryModel.name()).size()
                                             )),
@@ -295,7 +295,7 @@ public final class GachaponArgument extends Argument {
                             form.send(player);
                         })
                 .addButton("Unequip current cosmetic", _void -> {
-                    profileModel.setCosmeticSelected(null);
+                    profileModel.getTexturesSelected().clear();
 
                     player.sendMessage(TextFormat.GREEN + "You have unequipped the cosmetic");
 
