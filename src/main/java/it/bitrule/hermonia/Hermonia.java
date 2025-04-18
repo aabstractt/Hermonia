@@ -15,6 +15,8 @@ import it.bitrule.hermonia.command.cosmetics.AddCoinsArgument;
 import it.bitrule.hermonia.command.cosmetics.CosmeticDefaultArgumentHandler;
 import it.bitrule.hermonia.command.cosmetics.GachaponArgument;
 import it.bitrule.hermonia.command.cosmetics.SkinArgument;
+import it.bitrule.hermonia.command.killmessage.KillMessageDefaultArgument;
+import it.bitrule.hermonia.command.killmessage.KillMessageUnlockArgument;
 import it.bitrule.hermonia.command.tag.TagUnlockArgument;
 import it.bitrule.hermonia.command.tag.TagsDefaultArgumentHandler;
 import it.bitrule.hermonia.components.SkinProcessor;
@@ -112,6 +114,21 @@ public final class Hermonia extends PluginBase {
         tagsCommand.injectSuggestions();
 
         this.getServer().getCommandMap().register("hermonia", tagsCommand);
+
+        MainCommand killMessageCommand = new MainCommand(
+                "killmessage",
+                "Manage your kill messages",
+                new String[]{"killmessages"},
+                ArgumentSpec.of(
+                        "/killmessage help",
+                        Predicates.not(0)
+                )
+        );
+        killMessageCommand.registerArgument(new KillMessageUnlockArgument());
+        killMessageCommand.setDefaultHandler(KillMessageDefaultArgument.create());
+        killMessageCommand.injectSuggestions();
+
+        this.getServer().getCommandMap().register("hermonia", killMessageCommand);
 
         MainCommand cosmeticCommand = new MainCommand(
                 "cosmetic",

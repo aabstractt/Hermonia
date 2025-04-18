@@ -1,15 +1,20 @@
 package it.bitrule.hermonia.registry;
 
+import cn.nukkit.Player;
+import cn.nukkit.Server;
 import cn.nukkit.utils.Config;
 import cn.nukkit.utils.ConfigSection;
+import it.bitrule.cronclux.entities.impl.HumanEntity;
+import it.bitrule.cronclux.entities.impl.LivingEntity;
+import it.bitrule.cronclux.registry.EntityRegistry;
+import it.bitrule.hermonia.Hermonia;
 import it.bitrule.hermonia.components.DeathContext;
 import it.bitrule.hermonia.components.model.ProfileModel;
 import lombok.Getter;
 import lombok.NonNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.HashMap;
-import java.util.Map;
+import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
 public final class ProfileRegistry {
@@ -19,10 +24,6 @@ public final class ProfileRegistry {
     private final @NonNull Map<String, ProfileModel> profiles = new ConcurrentHashMap<>();
 
     private final @NonNull Map<String, Map<String, String>> causeMessage = new HashMap<>();
-    /**
-     * The selection of the online players
-     */
-    private final @NonNull Map<String, String> players = new HashMap<>();
 
     public void loadAll() {
         Config config = new Config("/home/updates/death-messages.yml");
@@ -51,17 +52,32 @@ public final class ProfileRegistry {
     }
 
     /**
+     * @return the available kill messages
+     */
+    public @NonNull Collection<String> getKillMessages() {
+        return this.causeMessage.keySet();
+    }
+
+    /**
      * The message to send when the entity dies
      * @param context The context of the death
      */
     public @Nullable String desiredMessage(@NonNull DeathContext context) {
-        String selection = this.players.get(context.victimXUID());
+        String selection = Optional.ofNullable(this.profiles.get(context.victimXUID()))
+                .map(ProfileModel::getMessageSelected)
+                .orElse(null);
         if (selection == null) selection = "default";
 
         Map<String, String> causes = this.causeMessage.get(selection);
         if (causes == null) return null;
 
         String message = causes.get(context.cause());
+        if (message == null) {
+            message = Optional.ofNullable(this.causeMessage.get("default"))
+                    .map(map -> map.get(context.cause()))
+                    .orElse(null);
+        }
+
         if (message == null) return null;
 
         for (Map.Entry<String, String> entry : causes.entrySet()) {

@@ -53,7 +53,7 @@ public final class ProfileModel implements IModel {
      * The textures selected by their body part
      */
     @SerializedName("textures_selected")
-    private @NonNull Map<Integer, String> texturesSelected = new HashMap<>();
+    private Map<Integer, String> texturesSelected = new HashMap<>();
 
     /**
      * The death messages unlocked

@@ -1,4 +1,152 @@
+Legendary:
+  priority: 2
+  legendary-width: 100
+  rare-width: 0
+  
+  values:
+    Katana:
+      body-part: 7
+      price: 2000
+    "Magic Wings":
+      body-part: 6
+      price: 2000
+    Megumin:
+      body-part: 0
+      price: 2000
+    "LA Hat":
+      body-part: 0
+      price: 2000
+    "DragSkull Wings":
+      body-part: 6
+      price: 2000
+
+Epic:
+  priority: 1
+  legendary-width: 0
+  rare-width: 100
+  
+  values:
+    "3 Head":
+      body-part: 1
+      price: 1500
+    Angelwings:
+      body-part: 6
+      price: 1500
+    Axe:
+      body-part: 10
+      price: 1500
+    "Bad Ang Wings":
+      body-part: 6
+      price: 1500
+    "Bee Set":
+      body-part: 6
+      price: 1500
+    Bear:
+      body-part: 7
+      price: 1500
+    "Bonnie Hat":
+      body-part: 0
+      price: 1500
+    "Butter Wings":
+      body-part: 6
+      price: 1500
+    "Cake Wings":
+      body-part: 6
+      price: 1500
+    "Chainsaw":
+      body-part: 0
+      price: 1500
+    "Chica Hat":
+      body-part: 0
+      price: 1500
+    Crab:
+      body-part: 7
+      price: 1500
+    "Devil Wings":
+      body-part: 6
+      price: 1500
+    "Oni Wings":
+      body-part: 6
+      price: 1500
+    "Woe Wings":
+      body-part: 6
+      price: 1500
+    "Freddy Hat":
+      body-part: 0
+      price: 1500
+    "Frog HatV2":
+      body-part: 0
+      price: 1500
+    "Lion King":
+      body-part: 0
+      price: 1500
+    "Oni V2":
+      body-part: 0
+      price: 1500
+    "Oxid Wings":
+      body-part: 6
+      price: 1500
+    "Mago Hat":
+      body-part: 0
+      price: 1500
+    "Colors Hat":
+      body-part: 0
+      price: 1500
+    "Jehova Hat":
+      body-part: 0
+      price: 1500
+    "Pesco Hat":
+      body-part: 0
+      price: 1500
+    "Sword of roses":
+      body-part: 10
+      price: 1500
+
 Common:
-  Wumpus:
-    display-name: "&3Wumpus"
-    price: 300
+  priority: 0
+  legendary-width: 0
+  rare-width: 80
+  
+  values:
+    Wumpus:
+      body-part: 0
+      price: 500
+    Cakewings:
+      body-part: 6
+      price: 500
+    Amongus:
+      body-part: 0
+      price: 500
+    "Bird Hat":
+      body-part: 0
+      price: 500
+    "Frog HatV1":
+      body-part: 0
+      price: 500
+    Guitar:
+      body-part: 7
+      price: 500
+    "Hay Hat":
+      body-part: 0
+      price: 500
+    "Oni V1":
+      body-part: 1
+      price: 500
+    Ovni:
+      body-part: 0
+      price: 500
+    "Rabbit Ear":
+      body-part: 0
+      price: 500
+    "Shark Hat":
+      body-part: 0
+      price: 500
+    SnowFlake:
+      body-part: 6
+      price: 500
+    "Steampunk Wings":
+      body-part: 6
+      price: 500
+    "Wizard Hat":
+      body-part: 0
+      price: 500
