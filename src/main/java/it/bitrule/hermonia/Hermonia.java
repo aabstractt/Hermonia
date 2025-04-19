@@ -20,6 +20,7 @@ import it.bitrule.hermonia.command.killmessage.KillMessageUnlockArgument;
 import it.bitrule.hermonia.command.tag.TagUnlockArgument;
 import it.bitrule.hermonia.command.tag.TagsDefaultArgumentHandler;
 import it.bitrule.hermonia.components.SkinProcessor;
+import it.bitrule.hermonia.event.PlayerApplyTexturesEvent;
 import it.bitrule.hermonia.listener.*;
 import it.bitrule.hermonia.components.model.ProfileModel;
 import it.bitrule.hermonia.components.AddressModel;
@@ -36,9 +37,9 @@ import lombok.NonNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.io.IOException;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
@@ -152,25 +153,29 @@ public final class Hermonia extends PluginBase {
 //        this.getServer().getCommandMap().register("freeprefix", new FreePrefixCommand("freeprefix", "Unlock the free prefix"));
     }
 
-    public boolean overwriteSkin(@NonNull Player player) {
+    public void overwriteSkin(@NonNull Player player) {
         ProfileModel profileModel = ProfileRegistry.getInstance().getSafelyProfile(player.getLoginChainData().getXUID());
-        if (profileModel == null) return false;
+        if (profileModel == null) return;
 
+        String texture = profileModel.getSelectedCosmetic();
+        if (texture == null) return;
+
+        this.overwriteSkin(player, texture);
+    }
+
+    public boolean overwriteSkin(@NonNull Player player, @NonNull String texture) {
         Skin originalSkin = this.getOriginalSkin(player.getLoginChainData().getXUID());
         if (originalSkin == null) {
             throw new IllegalStateException("Unable to find the original skin");
         }
 
-        if (profileModel.getTexturesSelected().isEmpty()) {
-            player.setSkin(originalSkin);
-
-            return false;
-        }
+        PlayerApplyTexturesEvent playerApplyTexturesEvent = new PlayerApplyTexturesEvent(player, texture);
+        this.getServer().getPluginManager().callEvent(playerApplyTexturesEvent);
 
         Promise.runAsync(() -> {
-            SkinProcessor skinProcessor = SkinProcessor.create(player, new ArrayList<>(profileModel.getTexturesSelected().values()));
-
             try {
+                SkinProcessor skinProcessor = SkinProcessor.create(player, Objects.requireNonNull(playerApplyTexturesEvent.getTexture()));
+
                 skinProcessor.beforeInit(originalSkin.getSkinData().data);
                 skinProcessor.perform(!player.hasEffect(EffectType.INVISIBILITY));
             } catch (IOException e) {

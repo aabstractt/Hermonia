@@ -8,9 +8,7 @@ import lombok.RequiredArgsConstructor;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 @RequiredArgsConstructor @Data
 public final class ProfileModel implements IModel {
@@ -50,10 +48,10 @@ public final class ProfileModel implements IModel {
      */
     private final @NonNull List<String> unlockedCosmetics = new ArrayList<>();
     /**
-     * The textures selected by their body part
+     * The selected cosmetic
      */
-    @SerializedName("textures_selected")
-    private Map<Integer, String> texturesSelected = new HashMap<>();
+    @SerializedName("cosmetic_selected")
+    private @Nullable String selectedCosmetic = null;
 
     /**
      * The death messages unlocked

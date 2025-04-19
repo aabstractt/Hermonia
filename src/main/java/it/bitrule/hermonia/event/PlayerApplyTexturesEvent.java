@@ -5,26 +5,34 @@ import cn.nukkit.event.HandlerList;
 import cn.nukkit.event.player.PlayerEvent;
 import lombok.Getter;
 import lombok.NonNull;
+import org.jetbrains.annotations.Nullable;
 
-import java.util.Map;
 
 public final class PlayerApplyTexturesEvent extends PlayerEvent {
 
     @Getter private static final HandlerList handlers = new HandlerList();
 
-    private final @NonNull Map<Integer, String> textures;
+    private @Nullable String texture = null;
 
-    public PlayerApplyTexturesEvent(@NonNull Player player, @NonNull Map<Integer, String> textures) {
+    public PlayerApplyTexturesEvent(@NonNull Player player, @NonNull String texture) {
         this.player = player;
 
-        this.textures = textures;
+        this.texture = texture;
     }
 
     /**
-     * Get the textures selected by their body part
-     * @return The textures selected by their body part
+     * The texture to apply
+     * @return the texture
      */
-    public @NonNull Map<Integer, String> getTextures() {
-        return this.textures;
+    public @Nullable String getTexture() {
+        return this.texture;
+    }
+
+    /**
+     * Set the texture to apply
+     * @param texture the texture
+     */
+    public void setTexture(@NonNull String texture) {
+        this.texture = texture;
     }
 }

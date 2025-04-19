@@ -189,8 +189,7 @@ public final class GachaponArgument extends Argument {
             return;
         }
 
-        profileModel.getTexturesSelected().put(cosmeticModel.bodyPart(), cosmeticModel.name().toLowerCase());
-
+        profileModel.setSelectedCosmetic(cosmeticModel.name().toLowerCase());
         player.sendMessage(TextFormat.GREEN + "You have selected the cosmetic " + cosmeticModel.name());
 
         Skin originalSkin = Hermonia.getInstance().getOriginalSkin(player.getLoginChainData().getXUID());
@@ -295,9 +294,8 @@ public final class GachaponArgument extends Argument {
                             form.send(player);
                         })
                 .addButton("Unequip current cosmetic", _void -> {
-                    profileModel.getTexturesSelected().clear();
-
                     player.sendMessage(TextFormat.GREEN + "You have unequipped the cosmetic");
+                    profileModel.setSelectedCosmetic(null);
 
                     Promise.runAsync(() -> Miwiklark.getRepository(ProfileModel.class).save(profileModel));
 

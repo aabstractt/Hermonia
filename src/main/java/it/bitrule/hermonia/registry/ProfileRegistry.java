@@ -1,13 +1,7 @@
 package it.bitrule.hermonia.registry;
 
-import cn.nukkit.Player;
-import cn.nukkit.Server;
 import cn.nukkit.utils.Config;
 import cn.nukkit.utils.ConfigSection;
-import it.bitrule.cronclux.entities.impl.HumanEntity;
-import it.bitrule.cronclux.entities.impl.LivingEntity;
-import it.bitrule.cronclux.registry.EntityRegistry;
-import it.bitrule.hermonia.Hermonia;
 import it.bitrule.hermonia.components.DeathContext;
 import it.bitrule.hermonia.components.model.ProfileModel;
 import lombok.Getter;

@@ -15,7 +15,6 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.util.List;
 import java.util.UUID;
 
 @RequiredArgsConstructor
@@ -26,7 +25,7 @@ public final class SkinProcessor {
     /**
      * The cosmetic to apply
      */
-    private final @NonNull List<String> textures;
+    private final @NonNull String texture;
     /**
      * The skin to apply
      */
@@ -39,12 +38,12 @@ public final class SkinProcessor {
     /**
      * Creates a new skin processor
      * @param player the player
-     * @param textures the textures to apply
+     * @param texture the textures to apply
      * @return the skin processor
      */
-    public static @NonNull SkinProcessor create(@NonNull Player player, @NonNull List<String> textures) {
+    public static @NonNull SkinProcessor create(@NonNull Player player, @NonNull String texture) {
         return new SkinProcessor(
-                textures,
+                texture,
                 player,
                 new File(TMP_DIR + "skins/" + player.getLoginChainData().getXUID() + ".png")
         );
@@ -103,33 +102,25 @@ public final class SkinProcessor {
         }*/
     }
 
-    public void perform(boolean withMain) throws IOException {
-        File tempFile = new File(TMP_DIR + "temp.png");
-
-        if (withMain) {
-            BufferedImage main = ImageIO.read(this.selfSkinPath);
-            ImageIO.write(main, "png", tempFile);
+    public void perform(boolean merge) throws IOException {
+        File texturePath = new File(TMP_DIR + "textures/" + texture.toLowerCase() + "/img.png");
+        if (!texturePath.exists()) {
+            throw new RuntimeException("Unable to find the texture path");
         }
 
-        for (String texture : this.textures) {
-            File texturePath = new File(TMP_DIR + "textures/" + texture.toLowerCase() + "/img.png");
-            if (!texturePath.exists()) {
-                throw new RuntimeException("Unable to find the texture path");
-            }
+        if (!this.selfSkinPath.exists()) {
+            throw new RuntimeException("Unable to find the skin path");
+        }
 
-            BufferedImage upper = ImageIO.read(texturePath);
-            if (upper == null) {
-                throw new RuntimeException("Failed to load skin image");
-            }
+        BufferedImage upper = ImageIO.read(texturePath);
+        if (upper == null) {
+            throw new RuntimeException("Failed to load skin image");
+        }
 
-            if (!withMain) {
-                ImageIO.write(upper, "png", tempFile);
-
-                continue;
-            }
-
+        BufferedImage last;
+        if (merge) {
             // Carga las imágenes de la skin y la textura
-            BufferedImage down = ImageIO.read(tempFile);
+            BufferedImage down = ImageIO.read(this.selfSkinPath);
 
             // Configura transparencia en la textura
             Graphics2D g2d = down.createGraphics();
@@ -139,16 +130,21 @@ public final class SkinProcessor {
             g2d.dispose();
 
             // Guarda la imagen combinada en un archivo temporal
+            File tempFile = new File(TMP_DIR + "temp.png");
             ImageIO.write(down, "png", tempFile);
+
+            last = ImageIO.read(tempFile);
+        } else {
+            last = upper;
         }
 
         // Establece el resultado como los datos de la skin procesada
         Skin skin = new Skin();
-        skin.setSkinData(ImageIO.read(tempFile));
+        skin.setSkinData(last);
         skin.setSkinId(UUID.randomUUID().toString());
         skin.setCapeData(player.getSkin().getCapeData());
         skin.setGeometryName("geometry.humanoid.custom");
-        skin.setGeometryData(readGeometry(this.textures.getFirst()));
+        skin.setGeometryData(readGeometry(this.texture));
 
         this.player.setSkin(skin);
 
@@ -178,7 +174,7 @@ public final class SkinProcessor {
                 int r = originalSkinData[skinPos++] & 0xFF;
                 int g = originalSkinData[skinPos++] & 0xFF;
                 int b = originalSkinData[skinPos++] & 0xFF;
-                int a = 127 - (originalSkinData[skinPos++] & 0xFF) / 2;
+                int a = (originalSkinData[skinPos++] & 0xFF);
 
                 int color = (a << 24) | (r << 16) | (g << 8) | b;
 
