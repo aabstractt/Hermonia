@@ -62,6 +62,10 @@ public final class ProfileRegistry {
                 .orElse(null);
         if (selection == null) selection = "default";
 
+        return this.desiredMessage(selection, context);
+    }
+
+    public @Nullable String desiredMessage(@NonNull String selection, @NonNull DeathContext context) {
         Map<String, String> causes = this.causeMessage.get(selection);
         if (causes == null) return null;
 
@@ -74,8 +78,8 @@ public final class ProfileRegistry {
 
         if (message == null) return null;
 
-        for (Map.Entry<String, String> entry : causes.entrySet()) {
-            message = message.replace("<" + entry.getKey() + ">", entry.getValue());
+        for (Map.Entry<String, Object> entry : context.replacements().entrySet()) {
+            message = message.replace("<" + entry.getKey() + ">", entry.getValue().toString());
         }
 
         return message;

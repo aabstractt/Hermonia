@@ -9,6 +9,7 @@ import cn.nukkit.utils.DyeColor;
 import cn.nukkit.utils.TextFormat;
 import it.bitrule.cyrus.server.event.inventory.InventoryClickEvent;
 import it.bitrule.hermonia.Hermonia;
+import it.bitrule.hermonia.components.DeathContext;
 import it.bitrule.hermonia.components.model.ProfileModel;
 import it.bitrule.hermonia.registry.ProfileRegistry;
 import it.bitrule.menuapi.object.buttons.Button;
@@ -20,14 +21,16 @@ import lombok.Data;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 
+import java.util.ArrayList;
+import java.util.Map;
 import java.util.Objects;
 
 @RequiredArgsConstructor @Data
 public final class KillSelectionButton  implements Button, ButtonClickable {
 
-    public static @NonNull String UNLOCKED = "&r%s %s\n&r\n&eClick to select this message!";
-    public static @NonNull String SELECTED = "&r%s %s\n&r\n&9This message is already selected!";
-    public static @NonNull String LOCKED = "&r%s %s\n&r\n&cYou don't have this message yet.";
+    public static @NonNull String UNLOCKED = "&r%s\n&r\n&eClick to select this message!";
+    public static @NonNull String SELECTED = "&r%s\n&r\n&9This message is already selected!";
+    public static @NonNull String LOCKED = "&r%s\n&r\n&cYou don't have this message yet.";
 
     private final int slot;
     private final @NonNull String killMessage;
@@ -36,6 +39,7 @@ public final class KillSelectionButton  implements Button, ButtonClickable {
     public @NonNull Item toNukkitItem(@NonNull Player player) {
         ProfileModel profileModel = ProfileRegistry.getInstance().getSafelyProfile(player.getLoginChainData().getXUID());
         if (profileModel == null) return Item.get(ItemID.DYE, DyeColor.RED.getWoolData()).setCustomName(TextFormat.RED + "An error occurred while loading your profile.");
+        if (profileModel.getUnlockedMessages() == null) profileModel.setUnlockedMessages(new ArrayList<>());
 
         int itemMeta = DyeColor.GRAY.getDyeData();
         String customName = "&r&a&l";
@@ -44,7 +48,7 @@ public final class KillSelectionButton  implements Button, ButtonClickable {
             itemMeta = DyeColor.PURPLE.getDyeData();
             itemLore = SELECTED;
             customName = "&r&9&l";
-        } else if (profileModel.getUnlockedMessages().contains(this.killMessage.toLowerCase())) {
+        } else if (this.killMessage.equals("default") || profileModel.getUnlockedMessages().contains(this.killMessage.toLowerCase())) {
             itemMeta = DyeColor.LIME.getDyeData();
             itemLore = UNLOCKED;
         } else {
@@ -54,7 +58,19 @@ public final class KillSelectionButton  implements Button, ButtonClickable {
 
         return new ItemDye(itemMeta)
                 .setCustomName(TextFormat.colorize(customName) + this.killMessage)
-                .setLore(TextFormat.colorize(itemLore.formatted(this.killMessage, player.getName())));
+                .setLore(TextFormat.colorize(itemLore.formatted(ProfileRegistry.getInstance().desiredMessage(
+                        this.killMessage,
+                        new DeathContext(
+                                "",
+                                "contact_with",
+                                Map.of(
+                                        "victim", player.getName(),
+                                        "victim_kills", 0,
+                                        "killer", "bitrule",
+                                        "killer_kills", 0
+                                )
+                        )
+                ))));
     }
 
     @Override
@@ -65,7 +81,7 @@ public final class KillSelectionButton  implements Button, ButtonClickable {
         ProfileModel profileModel = ProfileRegistry.getInstance().getSafelyProfile(source.getLoginChainData().getXUID());
         if (profileModel == null) return false;
 
-        if (!profileModel.getUnlockedTags().contains(this.killMessage.toLowerCase())) {
+        if (!this.killMessage.equals("default") && !profileModel.getUnlockedMessages().contains(this.killMessage.toLowerCase())) {
             source.sendMessage(TextFormat.RED + "You don't have this message yet.");
 
             return true;

@@ -56,7 +56,7 @@ public final class ProfileModel implements IModel {
     /**
      * The death messages unlocked
      */
-    private final @NonNull List<String> unlockedMessages = new ArrayList<>();
+    private List<String> unlockedMessages = new ArrayList<>();
     /**
      * The selected death message
      */
