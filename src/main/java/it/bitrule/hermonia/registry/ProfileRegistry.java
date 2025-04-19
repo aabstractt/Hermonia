@@ -71,8 +71,9 @@ public final class ProfileRegistry {
 
         String message = causes.get(context.cause());
         if (message == null) {
+            System.out.println("Unable to find a message for the cause " + context.cause() + " in the profile " + selection);
             message = Optional.ofNullable(this.causeMessage.get("default"))
-                    .map(map -> map.get(context.cause()))
+                    .map(map -> map.get("contact_with"))
                     .orElse(null);
         }
 

@@ -2,12 +2,13 @@ package it.bitrule.hermonia.listener;
 
 import cn.nukkit.Player;
 import cn.nukkit.Server;
-import cn.nukkit.entity.Entity;
 import cn.nukkit.event.EventHandler;
 import cn.nukkit.event.Listener;
 import cn.nukkit.event.player.PlayerDeathEvent;
+import cn.nukkit.utils.TextFormat;
 import it.bitrule.hermonia.components.DeathContext;
 import it.bitrule.hermonia.registry.ProfileRegistry;
+import it.bitrule.stray.server.event.PlayerKillerEvent;
 import it.bitrule.stray.server.event.PlayerKillsCounterEvent;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
@@ -34,9 +35,12 @@ public final class PlayerDeathListener implements Listener {
         replacements.put("victim", victim.getName());
         replacements.put("victim_kills", victimKillsCounterEvent.getKills());
 
-        Entity killer = victim.getKiller();
-        if (killer instanceof Player) {
-            PlayerKillsCounterEvent killerKillsCounterEvent = new PlayerKillsCounterEvent((Player) killer);
+        PlayerKillerEvent playerKillerEvent = new PlayerKillerEvent(victim);
+        Server.getInstance().getPluginManager().callEvent(playerKillerEvent);
+
+        Player killer = playerKillerEvent.getKiller();
+        if (killer != null) {
+            PlayerKillsCounterEvent killerKillsCounterEvent = new PlayerKillsCounterEvent(killer);
             Server.getInstance().getPluginManager().callEvent(killerKillsCounterEvent);
 
             replacements.put("killer", killer.getName());
@@ -45,14 +49,21 @@ public final class PlayerDeathListener implements Listener {
 
         // Search
         String message = ProfileRegistry.getInstance().desiredMessage(new DeathContext(
-                (killer instanceof Player ? ((Player) killer) : victim).getLoginChainData().getXUID(),
-                victim.getLastDamageCause().getCause().name().toLowerCase() + "_with" + (killer instanceof Player ? "" : "out"),
+                (killer != null ? killer : victim).getLoginChainData().getXUID(),
+                victim.getLastDamageCause().getCause().name().toLowerCase() + "_with" + (killer != null ? "" : "out"),
                 replacements
         ));
         if (message == null) {
             throw new IllegalStateException("Unable to find a message for the death event");
         }
 
-        ev.setDeathMessage(message);
+        ev.setDeathMessage("");
+
+        message = TextFormat.colorize(message);
+        for (Player target : Server.getInstance().getOnlinePlayers().values()) {
+            if (target == null || !target.isOnline()) continue;
+
+            target.sendMessage(message);
+        }
     }
 }

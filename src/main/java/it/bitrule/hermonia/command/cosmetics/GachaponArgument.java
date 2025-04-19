@@ -297,14 +297,9 @@ public final class GachaponArgument extends Argument {
                     player.sendMessage(TextFormat.GREEN + "You have unequipped the cosmetic");
                     profileModel.setSelectedCosmetic(null);
 
+                    Hermonia.getInstance().overwriteSkin(player);
+
                     Promise.runAsync(() -> Miwiklark.getRepository(ProfileModel.class).save(profileModel));
-
-                    Skin originalSkin = Hermonia.getInstance().getOriginalSkin(player.getLoginChainData().getXUID());
-                    if (originalSkin == null) {
-                        throw new IllegalStateException("The original skin is null");
-                    }
-
-                    player.setSkin(originalSkin);
                 })
                 .send(player);
     }

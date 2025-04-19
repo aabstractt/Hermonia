@@ -95,6 +95,7 @@ public final class Hermonia extends PluginBase {
         this.getServer().getPluginManager().registerEvents(new PlayerJoinListener(), this);
         this.getServer().getPluginManager().registerEvents(new PlayerChatListener(), this);
         this.getServer().getPluginManager().registerEvents(new PlayerQuitListener(), this);
+        this.getServer().getPluginManager().registerEvents(new PlayerDeathListener(), this);
         this.getServer().getPluginManager().registerEvents(new ChunkLoadListener(), this);
         this.getServer().getPluginManager().registerEvents(new WeatherChangeListener(), this);
         this.getServer().getPluginManager().registerEvents(new EntityEffectListener(), this);
@@ -153,20 +154,26 @@ public final class Hermonia extends PluginBase {
 //        this.getServer().getCommandMap().register("freeprefix", new FreePrefixCommand("freeprefix", "Unlock the free prefix"));
     }
 
-    public void overwriteSkin(@NonNull Player player) {
+    public boolean overwriteSkin(@NonNull Player player) {
         ProfileModel profileModel = ProfileRegistry.getInstance().getSafelyProfile(player.getLoginChainData().getXUID());
-        if (profileModel == null) return;
+        if (profileModel == null) return false;
 
         String texture = profileModel.getSelectedCosmetic();
-        if (texture == null) return;
-
         this.overwriteSkin(player, texture);
+
+        return texture != null;
     }
 
-    public boolean overwriteSkin(@NonNull Player player, @NonNull String texture) {
+    public void overwriteSkin(@NonNull Player player, @Nullable String texture) {
         Skin originalSkin = this.getOriginalSkin(player.getLoginChainData().getXUID());
         if (originalSkin == null) {
             throw new IllegalStateException("Unable to find the original skin");
+        }
+
+        if (texture == null) {
+            player.setSkin(originalSkin);
+
+            return;
         }
 
         PlayerApplyTexturesEvent playerApplyTexturesEvent = new PlayerApplyTexturesEvent(player, texture);
@@ -183,7 +190,6 @@ public final class Hermonia extends PluginBase {
             }
         });
 
-        return true;
     }
 
     /**

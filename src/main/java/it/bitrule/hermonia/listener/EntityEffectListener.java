@@ -24,11 +24,11 @@ public final class EntityEffectListener implements Listener {
         Effect oldEffect = ev.getOldEffect();
         if (oldEffect != null) return;
 
-        Hermonia.getInstance().overwriteSkin(source);
-
-        Server.getInstance()
-                .getScheduler()
-                .scheduleTask(() -> source.setDataFlag(EntityFlag.INVISIBLE, false));
+        if (Hermonia.getInstance().overwriteSkin(source)) {
+            Server.getInstance()
+                    .getScheduler()
+                    .scheduleTask(() -> source.setDataFlag(EntityFlag.INVISIBLE, false));
+        }
     }
 
     @EventHandler
