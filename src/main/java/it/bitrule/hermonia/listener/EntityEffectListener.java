@@ -2,7 +2,6 @@ package it.bitrule.hermonia.listener;
 
 import cn.nukkit.Player;
 import cn.nukkit.Server;
-import cn.nukkit.entity.data.EntityFlag;
 import cn.nukkit.entity.effect.Effect;
 import cn.nukkit.entity.effect.EffectType;
 import cn.nukkit.event.EventHandler;
@@ -24,11 +23,9 @@ public final class EntityEffectListener implements Listener {
         Effect oldEffect = ev.getOldEffect();
         if (oldEffect != null) return;
 
-        if (Hermonia.getInstance().overwriteSkin(source)) {
-            Server.getInstance()
-                    .getScheduler()
-                    .scheduleTask(() -> source.setDataFlag(EntityFlag.INVISIBLE, false));
-        }
+        Server.getInstance()
+                .getScheduler()
+                .scheduleTask(() -> Hermonia.getInstance().overwriteSkin(source));
     }
 
     @EventHandler
@@ -38,6 +35,7 @@ public final class EntityEffectListener implements Listener {
         Effect effect = ev.getRemoveEffect();
         if (!effect.getType().equals(EffectType.INVISIBILITY)) return;
 
-        Hermonia.getInstance().overwriteSkin(source);
+        Server.getInstance().getScheduler()
+                .scheduleTask(() -> Hermonia.getInstance().overwriteSkin(source));
     }
 }

@@ -2,6 +2,7 @@ package it.bitrule.hermonia;
 
 import cn.nukkit.Player;
 import cn.nukkit.Server;
+import cn.nukkit.entity.data.EntityFlag;
 import cn.nukkit.entity.data.Skin;
 import cn.nukkit.entity.effect.EffectType;
 import cn.nukkit.plugin.PluginBase;
@@ -170,8 +171,11 @@ public final class Hermonia extends PluginBase {
             throw new IllegalStateException("Unable to find the original skin");
         }
 
+        boolean invisible = player.hasEffect(EffectType.INVISIBILITY);
         if (texture == null) {
             player.setSkin(originalSkin);
+
+            if (invisible) player.setDataFlag(EntityFlag.INVISIBLE, true);
 
             return;
         }
@@ -184,7 +188,11 @@ public final class Hermonia extends PluginBase {
                 SkinProcessor skinProcessor = SkinProcessor.create(player, Objects.requireNonNull(playerApplyTexturesEvent.getTexture()));
 
                 skinProcessor.beforeInit(originalSkin.getSkinData().data);
-                skinProcessor.perform(!player.hasEffect(EffectType.INVISIBILITY));
+                skinProcessor.perform(!invisible);
+
+                System.out.println("Invisible: " + invisible);
+
+                if (invisible) player.setDataFlag(EntityFlag.INVISIBLE, false);
             } catch (IOException e) {
                 player.kick(TextFormat.RED + "Unable to initialize skin data");
             }

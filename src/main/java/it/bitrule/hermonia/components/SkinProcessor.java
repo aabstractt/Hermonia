@@ -117,6 +117,8 @@ public final class SkinProcessor {
             throw new RuntimeException("Failed to load skin image");
         }
 
+        File tempFile = new File(TMP_DIR + "temp" + this.player.getName() + ".png");
+
         BufferedImage last;
         if (merge) {
             // Carga las imágenes de la skin y la textura
@@ -130,7 +132,6 @@ public final class SkinProcessor {
             g2d.dispose();
 
             // Guarda la imagen combinada en un archivo temporal
-            File tempFile = new File(TMP_DIR + "temp.png");
             ImageIO.write(down, "png", tempFile);
 
             last = ImageIO.read(tempFile);
@@ -154,6 +155,10 @@ public final class SkinProcessor {
         skinPacket.newSkinName = skin.getSkinId();
         skinPacket.oldSkinName = "";
         Server.broadcastPacket(Server.getInstance().getOnlinePlayers().values(), skinPacket);
+
+        if (tempFile.exists() && !tempFile.delete()) {
+            throw new IOException("Unable to delete temporary file");
+        }
     }
 
     private void createSkinPath(@NonNull File destination, byte[] originalSkinData) throws IOException {
