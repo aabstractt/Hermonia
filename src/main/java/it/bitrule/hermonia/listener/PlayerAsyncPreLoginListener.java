@@ -14,7 +14,6 @@ import lombok.NonNull;
 import okhttp3.*;
 
 import java.io.IOException;
-import java.util.Optional;
 
 import static it.bitrule.hermonia.components.AddressModel.*;
 
@@ -40,7 +39,8 @@ public final class PlayerAsyncPreLoginListener implements Listener {
             }
 
             Call call = okHTTP.newCall(new Request.Builder()
-                    .url("http://ip-api.com/json/" + player.getAddress() + "?fields=proxy,status,hosting,message")
+                    .url("https://connection.antivpn.io/api/check?ip=" + player.getAddress())
+                    .addHeader("Authorization", "Bearer eyJhbGciOiJIUzI1NiJ9.eyJ1aWQiOiI2N2U5MjJjYmVmZWE4M2ZjZjYxM2U0MDYiLCJvd25lciI6ImRpc2NvcmR8MzEzMDA3MDgyMjg0NTE1MzQ5IiwiaWF0IjoxNzQzMzMyMDQzLCJleHAiOjIzNzQ0ODQwNDN9.6xaD-h-luly6KSgEbyxWng-IxrE2D_9Gqh46D0hUQ3g")
                     .build());
             try (final Response response = call.execute()) {
                 ResponseBody body = response.body();
@@ -48,53 +48,27 @@ public final class PlayerAsyncPreLoginListener implements Listener {
                     throw new IllegalStateException("cannot read response body");
                 }
 
-                JsonObject jsonObject = Miwiklark.GSON.fromJson(body.charStream(), JsonObject.class);
+                String responseBody = body.string();
+                if (responseBody.equals("No session")) {
+                    System.out.println("No session");
 
-                String status = Optional.ofNullable(jsonObject.get("status"))
-                        .map(JsonElement::getAsString)
-                        .orElse(null);
-                if (status == null) {
-                    throw new IllegalStateException("cannot read status element");
+                    return;
                 }
 
-                if (status.equalsIgnoreCase("fail")) {
-                    String message = Optional.ofNullable(jsonObject.get("message"))
-                            .map(JsonElement::getAsString)
-                            .orElse(null);
-                    if (message == null) {
-                        throw new IllegalStateException("request failed but no message was provided");
-                    }
-
-                    throw new IllegalStateException("request failed with message: " + message);
-                }
-
-                JsonElement proxyElement = jsonObject.get("proxy");
-                if (proxyElement == null) {
-                    throw new IllegalStateException("cannot read proxy element");
-                }
-
-                JsonElement hostingElement = jsonObject.get("hosting");
-                if (hostingElement == null) {
-                    throw new IllegalStateException("cannot read hosting element");
-                }
-
-                Cause cause;
-                if (proxyElement.getAsBoolean()) {
-                    cause = Cause.PROXY;
-                } else if (hostingElement.getAsBoolean()) {
-                    cause = Cause.HOSTING;
-                } else {
-                    cause = Cause.NONE;
+                JsonObject jsonObject = Miwiklark.GSON.fromJson(responseBody, JsonObject.class);
+                JsonElement valueJsonObject = jsonObject.get("VPN");
+                if (valueJsonObject == null) {
+                    throw new IllegalStateException("cannot read response body");
                 }
 
                 addressModel = new AddressModel(
                         player.getAddress(),
-                        cause,
+                        valueJsonObject.getAsBoolean() ? Cause.PROXY : Cause.NONE,
                         false
                 );
                 Miwiklark.getRepository(AddressModel.class).save(addressModel);
 
-                if (cause == Cause.NONE) return;
+                if (!valueJsonObject.getAsBoolean()) return;
 
                 player.kick(TextFormat.RED + "Failed to process your information");
             } catch (IOException e) {

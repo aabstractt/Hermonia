@@ -52,6 +52,7 @@ public final class SkinProcessor {
     public void beforeInit(byte[] skinData) throws IOException {
         if (this.selfSkinPath.exists()) {
             Skin tempSkin = new Skin();
+
             tempSkin.setSkinData(ImageIO.read(this.selfSkinPath));
 
             if (tempSkin.getSkinData().data.length == skinData.length) return;
@@ -135,6 +136,9 @@ public final class SkinProcessor {
             ImageIO.write(down, "png", tempFile);
 
             last = ImageIO.read(tempFile);
+            if (tempFile.exists() && !tempFile.delete()) {
+                throw new IOException("Failed to delete temporary file: " + tempFile.getAbsolutePath());
+            }
         } else {
             last = upper;
         }
@@ -155,10 +159,6 @@ public final class SkinProcessor {
         skinPacket.newSkinName = skin.getSkinId();
         skinPacket.oldSkinName = "";
         Server.broadcastPacket(Server.getInstance().getOnlinePlayers().values(), skinPacket);
-
-        if (tempFile.exists() && !tempFile.delete()) {
-            throw new IOException("Unable to delete temporary file");
-        }
     }
 
     private void createSkinPath(@NonNull File destination, byte[] originalSkinData) throws IOException {
@@ -183,7 +183,7 @@ public final class SkinProcessor {
 
                 int color = (a << 24) | (r << 16) | (g << 8) | b;
 
-                if (width == 128 && height == 128) {
+                if (width == 128) {
                     image.setRGB(x, y, color);
                 } else {
                     image.setRGB(x * 2, y * 2, color);

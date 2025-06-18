@@ -12,9 +12,9 @@ public final class PlayerApplyTexturesEvent extends PlayerEvent {
 
     @Getter private static final HandlerList handlers = new HandlerList();
 
-    private @Nullable String texture = null;
+    private @Nullable String texture;
 
-    public PlayerApplyTexturesEvent(@NonNull Player player, @NonNull String texture) {
+    public PlayerApplyTexturesEvent(@NonNull Player player, @Nullable String texture) {
         this.player = player;
 
         this.texture = texture;

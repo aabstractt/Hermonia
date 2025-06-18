@@ -40,7 +40,6 @@ import org.jetbrains.annotations.Nullable;
 import java.io.IOException;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
@@ -92,7 +91,7 @@ public final class Hermonia extends PluginBase {
         ProfileRegistry.getInstance().loadAll();
         TagRegistry.getInstance().loadAll();
 
-        this.getServer().getPluginManager().registerEvents(new PlayerAsyncPreLoginListener(), this);
+        //this.getServer().getPluginManager().registerEvents(new PlayerAsyncPreLoginListener(), this);
         this.getServer().getPluginManager().registerEvents(new PlayerJoinListener(), this);
         this.getServer().getPluginManager().registerEvents(new PlayerChatListener(), this);
         this.getServer().getPluginManager().registerEvents(new PlayerQuitListener(), this);
@@ -156,6 +155,8 @@ public final class Hermonia extends PluginBase {
     }
 
     public boolean overwriteSkin(@NonNull Player player) {
+        if (!player.isOnline()) return false;
+
         ProfileModel profileModel = ProfileRegistry.getInstance().getSafelyProfile(player.getLoginChainData().getXUID());
         if (profileModel == null) return false;
 
@@ -171,8 +172,12 @@ public final class Hermonia extends PluginBase {
             throw new IllegalStateException("Unable to find the original skin");
         }
 
+        PlayerApplyTexturesEvent playerApplyTexturesEvent = new PlayerApplyTexturesEvent(player, texture);
+        this.getServer().getPluginManager().callEvent(playerApplyTexturesEvent);
+
         boolean invisible = player.hasEffect(EffectType.INVISIBILITY);
-        if (texture == null) {
+        String finalTexture = playerApplyTexturesEvent.getTexture();
+        if (finalTexture == null) {
             player.setSkin(originalSkin);
 
             if (invisible) player.setDataFlag(EntityFlag.INVISIBLE, true);
@@ -180,21 +185,19 @@ public final class Hermonia extends PluginBase {
             return;
         }
 
-        PlayerApplyTexturesEvent playerApplyTexturesEvent = new PlayerApplyTexturesEvent(player, texture);
-        this.getServer().getPluginManager().callEvent(playerApplyTexturesEvent);
-
         Promise.runAsync(() -> {
             try {
-                SkinProcessor skinProcessor = SkinProcessor.create(player, Objects.requireNonNull(playerApplyTexturesEvent.getTexture()));
+                SkinProcessor skinProcessor = SkinProcessor.create(player, finalTexture);
 
                 skinProcessor.beforeInit(originalSkin.getSkinData().data);
                 skinProcessor.perform(!invisible);
 
-                System.out.println("Invisible: " + invisible);
-
                 if (invisible) player.setDataFlag(EntityFlag.INVISIBLE, false);
+
+                player.setNameTag("");
+                player.sendData(player.getViewers().values().toArray(new Player[0]));
             } catch (IOException e) {
-                player.kick(TextFormat.RED + "Unable to initialize skin data");
+                e.printStackTrace(System.err);
             }
         });
 

@@ -128,8 +128,8 @@ public final class GachaponArgument extends Argument {
         boolean lucky = cost == 800;
         int totalValues = categories.size();
         int totalWeight = categories.stream()
-                .filter(categoryModel -> (lucky ? categoryModel.rareShotWidth() : categoryModel.legendaryShotWidth()) > 0)
-                .mapToInt(categoryModel -> lucky ? categoryModel.rareShotWidth() : categoryModel.legendaryShotWidth())
+                .filter(categoryModel -> categoryModel.width(lucky)> 0)
+                .mapToInt(categoryModel -> categoryModel.width(lucky))
                 .sum();
         if (totalWeight == 0) return;
 

@@ -30,7 +30,7 @@ public final class EntityEffectListener implements Listener {
 
     @EventHandler
     public void onEntityEffectRemoveEvent(@NonNull EntityEffectRemoveEvent ev) {
-        if (!(ev.getEntity() instanceof Player source) || !source.isOnline()) return;
+        if (!(ev.getEntity() instanceof Player source) || !source.isConnected()) return;
 
         Effect effect = ev.getRemoveEffect();
         if (!effect.getType().equals(EffectType.INVISIBILITY)) return;

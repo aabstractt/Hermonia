@@ -15,6 +15,8 @@ import it.bitrule.stray.common.utils.concurrency.Promise;
 import lombok.NonNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
+
 public final class KillMessageUnlockArgument extends ArgumentWithTarget<Player> {
 
     public KillMessageUnlockArgument() {
@@ -51,22 +53,23 @@ public final class KillMessageUnlockArgument extends ArgumentWithTarget<Player> 
             return;
         }
 
-        if (!ProfileRegistry.getInstance().getKillMessages().contains(args[1])) {
-            commandActor.sendMessage(TextFormat.RED + "The message " + args[1] + " does not exist");
+        if (!ProfileRegistry.getInstance().getKillMessages().contains(args[0])) {
+            commandActor.sendMessage(TextFormat.RED + "The message " + args[0] + " does not exist");
 
             return;
         }
 
-        if (profileModel.getUnlockedTags().contains(args[1].toLowerCase())) {
+        if (profileModel.getUnlockedMessages() == null) profileModel.setUnlockedMessages(new ArrayList<>());
+        if (profileModel.getUnlockedMessages().contains(args[0].toLowerCase())) {
             commandActor.sendMessage(TextFormat.RED + "The player has already unlocked this tag");
 
             return;
         }
 
-        profileModel.getUnlockedTags().add(args[1].toLowerCase());
+        profileModel.getUnlockedMessages().add(args[0].toLowerCase());
 
-        target.sendMessage(TextFormat.GREEN + "You have unlocked the tag " + args[1] + " by " + commandActor.getName());
-        commandActor.sendMessage(TextFormat.GREEN + "You have unlocked the tag " + args[1] + " for " + target.getName());
+        target.sendMessage(TextFormat.GREEN + "You have unlocked the tag " + args[0] + " by " + commandActor.getName());
+        commandActor.sendMessage(TextFormat.GREEN + "You have unlocked the tag " + args[0] + " for " + target.getName());
 
         Promise.runAsync(() -> Miwiklark.getRepository(ProfileModel.class).save(profileModel));
     }

@@ -15,6 +15,7 @@ import lombok.RequiredArgsConstructor;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
 
 @RequiredArgsConstructor
 public final class PlayerDeathListener implements Listener {
@@ -44,7 +45,12 @@ public final class PlayerDeathListener implements Listener {
             Server.getInstance().getPluginManager().callEvent(killerKillsCounterEvent);
 
             replacements.put("killer", killer.getName());
-            replacements.put("killer_kills", killerKillsCounterEvent.getKills());
+            replacements.put("killer_kills", killerKillsCounterEvent.getKills() + 1);
+            replacements.put("hand-item", Optional.of(killer.getInventory().getItemInHand())
+                    .filter(item -> !item.isNull())
+                    .map(item -> " using " + item.getDisplayName())
+                    .orElse("")
+            );
         }
 
         // Search
